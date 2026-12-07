@@ -1,0 +1,1219 @@
+{
+  "source": "getsentry/sentry-kafka-schemas@3.0.2 topics/*.yaml",
+  "version": "3.0.2",
+  "topics": {
+    "buffered-segments-dlq": {
+      "pipeline": "spans",
+      "description": "DLQ for buffered-segments",
+      "declaredProducers": [
+        "getsentry/sentry"
+      ],
+      "declaredConsumers": [],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "604800000",
+        "max.message.bytes": "25000000"
+      }
+    },
+    "buffered-segments": {
+      "pipeline": "spans",
+      "description": "List of buffered spans for a segment",
+      "declaredProducers": [
+        "getsentry/sentry"
+      ],
+      "declaredConsumers": [
+        "getsentry/sentry"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "86400000",
+        "max.message.bytes": "25000000"
+      }
+    },
+    "event-replacements": {
+      "pipeline": "errors",
+      "description": "Error replacements",
+      "declaredProducers": [
+        "getsentry/snuba"
+      ],
+      "declaredConsumers": [
+        "getsentry/snuba"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "604800000"
+      }
+    },
+    "events-subscription-results": {
+      "pipeline": "errors",
+      "description": "Events Subscription Results",
+      "declaredProducers": [
+        "getsentry/snuba"
+      ],
+      "declaredConsumers": [
+        "getsentry/sentry"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "86400000"
+      }
+    },
+    "events": {
+      "pipeline": "errors",
+      "description": "Errors data for Snuba",
+      "declaredProducers": [
+        "getsentry/sentry"
+      ],
+      "declaredConsumers": [
+        "getsentry/snuba",
+        "getsentry/super-big-consumers"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "max.message.bytes": "25000000",
+        "message.timestamp.type": "LogAppendTime",
+        "retention.ms": "86400000"
+      }
+    },
+    "generic-events": {
+      "pipeline": "generic-events",
+      "description": "Issue platform",
+      "declaredProducers": [
+        "getsentry/sentry"
+      ],
+      "declaredConsumers": [
+        "getsentry/snuba"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "message.timestamp.type": "LogAppendTime",
+        "retention.ms": "86400000"
+      }
+    },
+    "generic-metrics-subscription-results": {
+      "pipeline": "generic-metrics",
+      "description": "Generic Metrics Subscription Results",
+      "declaredProducers": [
+        "getsentry/snuba"
+      ],
+      "declaredConsumers": [
+        "getsentry/sentry"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "86400000"
+      }
+    },
+    "group-attributes": {
+      "pipeline": null,
+      "description": "A snapshot of Group/Issue attributes replicated from sentry",
+      "declaredProducers": [
+        "getsentry/sentry"
+      ],
+      "declaredConsumers": [
+        "getsentry/snuba"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "message.timestamp.type": "LogAppendTime",
+        "retention.ms": "86400000"
+      }
+    },
+    "ingest-attachments-dlq": {
+      "pipeline": "attachments",
+      "description": "DLQ for ingest-attachments",
+      "declaredProducers": [
+        "getsentry/sentry"
+      ],
+      "declaredConsumers": [],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "604800000",
+        "max.message.bytes": "10000000"
+      }
+    },
+    "ingest-attachments": {
+      "pipeline": "attachments",
+      "description": "Attachments data from Relay",
+      "declaredProducers": [
+        "getsentry/relay"
+      ],
+      "declaredConsumers": [
+        "getsentry/sentry"
+      ],
+      "schemaType": "msgpack",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "max.message.bytes": "10000000",
+        "retention.ms": "86400000"
+      }
+    },
+    "ingest-events-backlog": {
+      "pipeline": "errors",
+      "description": "Backlog queue for ingest-events",
+      "declaredProducers": [
+        "getsentry/sentry"
+      ],
+      "declaredConsumers": [
+        "getsentry/sentry"
+      ],
+      "schemaType": "msgpack",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "86400000",
+        "max.message.bytes": "10000000"
+      }
+    },
+    "ingest-events-dlq": {
+      "pipeline": "errors",
+      "description": "DLQ for ingest-events",
+      "declaredProducers": [
+        "getsentry/sentry"
+      ],
+      "declaredConsumers": [],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "604800000",
+        "max.message.bytes": "10000000"
+      }
+    },
+    "ingest-events": {
+      "pipeline": "errors",
+      "description": "Errors data from Relay",
+      "declaredProducers": [
+        "getsentry/relay"
+      ],
+      "declaredConsumers": [
+        "getsentry/sentry"
+      ],
+      "schemaType": "msgpack",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "max.message.bytes": "10000000",
+        "retention.ms": "86400000"
+      }
+    },
+    "ingest-feedback-events-dlq": {
+      "pipeline": "user-feedback",
+      "description": "DLQ for ingest-feedback-events",
+      "declaredProducers": [
+        "getsentry/sentry"
+      ],
+      "declaredConsumers": [],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "max.message.bytes": "10000000",
+        "retention.ms": "604800000"
+      }
+    },
+    "ingest-feedback-events": {
+      "pipeline": "user-feedback",
+      "description": "User feedback events from SDK",
+      "declaredProducers": [
+        "getsentry/relay"
+      ],
+      "declaredConsumers": [
+        "getsentry/sentry"
+      ],
+      "schemaType": "msgpack",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "max.message.bytes": "10000000",
+        "retention.ms": "86400000"
+      }
+    },
+    "ingest-generic-metrics-dlq": {
+      "pipeline": "release-health",
+      "description": "DLQ for ingest-performance-metrics",
+      "declaredProducers": [
+        "getsentry/sentry"
+      ],
+      "declaredConsumers": [],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "604800000",
+        "max.message.bytes": "10000000"
+      }
+    },
+    "ingest-metrics-dlq": {
+      "pipeline": "release-health",
+      "description": "DLQ for ingest-metrics",
+      "declaredProducers": [
+        "getsentry/sentry"
+      ],
+      "declaredConsumers": [],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "604800000",
+        "max.message.bytes": "10000000"
+      }
+    },
+    "ingest-metrics": {
+      "pipeline": "release-health",
+      "description": "release health metrics (before indexer)",
+      "declaredProducers": [
+        "getsentry/relay"
+      ],
+      "declaredConsumers": [
+        "getsentry/sentry",
+        "getsentry/super-big-consumers"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "86400000",
+        "max.message.bytes": "10000000"
+      }
+    },
+    "ingest-monitors": {
+      "pipeline": "monitors",
+      "description": "cron monitor check-in ingest",
+      "declaredProducers": [
+        "getsentry/relay"
+      ],
+      "declaredConsumers": [
+        "getsentry/sentry"
+      ],
+      "schemaType": "msgpack",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "max.message.bytes": "10000000",
+        "message.timestamp.type": "LogAppendTime",
+        "retention.ms": "86400000"
+      }
+    },
+    "ingest-occurrences": {
+      "pipeline": "generic-events",
+      "description": "Issue occurence data",
+      "declaredProducers": [
+        "getsentry/sentry"
+      ],
+      "declaredConsumers": [
+        "getsentry/sentry"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "86400000"
+      }
+    },
+    "ingest-performance-metrics": {
+      "pipeline": "generic-metrics",
+      "description": "performance metrics and soon also other usecases for generic-metrics (before indexer)",
+      "declaredProducers": [
+        "getsentry/relay"
+      ],
+      "declaredConsumers": [
+        "getsentry/sentry"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "86400000",
+        "max.message.bytes": "10000000"
+      }
+    },
+    "ingest-replay-events": {
+      "pipeline": "replays",
+      "description": "Replay events data for Snuba",
+      "declaredProducers": [
+        "getsentry/sentry"
+      ],
+      "declaredConsumers": [
+        "getsentry/snuba",
+        "getsentry/super-big-consumers"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "message.timestamp.type": "LogAppendTime",
+        "max.message.bytes": "10000000",
+        "retention.ms": "86400000"
+      }
+    },
+    "ingest-replay-recordings": {
+      "pipeline": "replays",
+      "description": "Replay Recording payloads",
+      "declaredProducers": [
+        "getsentry/relay"
+      ],
+      "declaredConsumers": [
+        "getsentry/sentry"
+      ],
+      "schemaType": "msgpack",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "86400000",
+        "max.message.bytes": "15000000"
+      }
+    },
+    "ingest-spans-dlq": {
+      "pipeline": "spans",
+      "description": "DLQ for ingest-spans (and snuba-spans while the span buffer is rolling out)",
+      "declaredProducers": [
+        "getsentry/sentry"
+      ],
+      "declaredConsumers": [],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "604800000",
+        "max.message.bytes": "10000000",
+        "message.timestamp.type": "LogAppendTime"
+      }
+    },
+    "ingest-spans": {
+      "pipeline": "spans",
+      "description": "Pre-buffering spans from Relay",
+      "declaredProducers": [
+        "getsentry/relay"
+      ],
+      "declaredConsumers": [
+        "getsentry/sentry"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "86400000",
+        "max.message.bytes": "10000000",
+        "message.timestamp.type": "LogAppendTime"
+      }
+    },
+    "ingest-transactions-backlog": {
+      "pipeline": "transactions",
+      "description": "Backlog queue for ingest-transactions",
+      "declaredProducers": [
+        "getsentry/sentry"
+      ],
+      "declaredConsumers": [
+        "getsentry/sentry"
+      ],
+      "schemaType": "msgpack",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "86400000",
+        "max.message.bytes": "10000000"
+      }
+    },
+    "ingest-transactions-dlq": {
+      "pipeline": "transactions",
+      "description": "DLQ for ingest-transactions",
+      "declaredProducers": [
+        "getsentry/sentry"
+      ],
+      "declaredConsumers": [],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "604800000",
+        "max.message.bytes": "10000000"
+      }
+    },
+    "ingest-transactions": {
+      "pipeline": "transactions",
+      "description": "Transactions data from Relay",
+      "declaredProducers": [
+        "getsentry/relay"
+      ],
+      "declaredConsumers": [
+        "getsentry/sentry"
+      ],
+      "schemaType": "msgpack",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "max.message.bytes": "10000000",
+        "retention.ms": "86400000"
+      }
+    },
+    "metrics-subscription-results": {
+      "pipeline": "release-health",
+      "description": "Metrics Subscription Results",
+      "declaredProducers": [
+        "getsentry/snuba"
+      ],
+      "declaredConsumers": [
+        "getsentry/sentry"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "86400000"
+      }
+    },
+    "monitors-clock-tasks": {
+      "pipeline": "monitors",
+      "description": "cron monitor clock based tasks",
+      "declaredProducers": [
+        "getsentry/sentry"
+      ],
+      "declaredConsumers": [
+        "getsentry/sentry"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "message.timestamp.type": "LogAppendTime",
+        "retention.ms": "86400000"
+      }
+    },
+    "monitors-clock-tick": {
+      "pipeline": "monitors",
+      "description": "cron monitor clock ticks",
+      "declaredProducers": [
+        "getsentry/sentry"
+      ],
+      "declaredConsumers": [
+        "getsentry/sentry"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "message.timestamp.type": "LogAppendTime",
+        "retention.ms": "86400000"
+      }
+    },
+    "monitors-incident-occurrences": {
+      "pipeline": "monitors",
+      "description": "stores data used to create issue occurrences for cron incidents",
+      "declaredProducers": [
+        "getsentry/sentry"
+      ],
+      "declaredConsumers": [
+        "getsentry/sentry"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "message.timestamp.type": "LogAppendTime",
+        "retention.ms": "86400000"
+      }
+    },
+    "outcomes-billing-dlq": {
+      "pipeline": "outcomes",
+      "description": "DLQ for billing outcomes",
+      "declaredProducers": [
+        "getsentry/sentry"
+      ],
+      "declaredConsumers": [],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "604800000",
+        "segment.bytes": "262144000"
+      }
+    },
+    "outcomes-billing": {
+      "pipeline": "outcomes",
+      "description": "Outcomes for events sent to sentry",
+      "declaredProducers": [
+        "getsentry/sentry",
+        "getsentry/relay"
+      ],
+      "declaredConsumers": [
+        "getsentry/snuba",
+        "getsentry/super-big-consumers",
+        "getsentry/sentry"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "86400000",
+        "segment.bytes": "262144000"
+      }
+    },
+    "outcomes-dlq": {
+      "pipeline": "outcomes",
+      "description": "DLQ for outcomes",
+      "declaredProducers": [
+        "getsentry/sentry"
+      ],
+      "declaredConsumers": [],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "604800000",
+        "segment.bytes": "262144000"
+      }
+    },
+    "outcomes": {
+      "pipeline": "outcomes",
+      "description": "Outcomes for events sent to sentry",
+      "declaredProducers": [
+        "getsentry/sentry",
+        "getsentry/relay"
+      ],
+      "declaredConsumers": [
+        "getsentry/snuba",
+        "getsentry/super-big-consumers",
+        "getsentry/sentry"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "86400000",
+        "segment.bytes": "262144000"
+      }
+    },
+    "processed-profiles": {
+      "pipeline": "profiles",
+      "description": "Profile metadata extracted from profiles for Snuba",
+      "declaredProducers": [
+        "getsentry/vroom"
+      ],
+      "declaredConsumers": [
+        "getsentry/snuba"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "message.timestamp.type": "LogAppendTime",
+        "retention.ms": "86400000",
+        "max.message.bytes": "50000000"
+      }
+    },
+    "profiles-call-tree": {
+      "pipeline": "profiles",
+      "description": "Function data extracted from profiles for Snuba",
+      "declaredProducers": [
+        "getsentry/vroom"
+      ],
+      "declaredConsumers": [
+        "getsentry/snuba",
+        "getsentry/super-big-consumers"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "86400000",
+        "max.message.bytes": "50000000"
+      }
+    },
+    "profiles": {
+      "pipeline": "profiles",
+      "description": "Profiles data from Relay",
+      "declaredProducers": [
+        "getsentry/relay"
+      ],
+      "declaredConsumers": [
+        "getsentry/sentry"
+      ],
+      "schemaType": "msgpack",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "86400000",
+        "max.message.bytes": "52428800"
+      }
+    },
+    "scheduled-subscriptions-eap-items": {
+      "pipeline": "items",
+      "description": "Scheduled subscriptions for EAP items",
+      "declaredProducers": [
+        "getsentry/snuba"
+      ],
+      "declaredConsumers": [
+        "getsentry/snuba"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "86400000"
+      }
+    },
+    "scheduled-subscriptions-events": {
+      "pipeline": "errors",
+      "description": "Scheduled subscriptions for errors pipeline",
+      "declaredProducers": [
+        "getsentry/snuba"
+      ],
+      "declaredConsumers": [
+        "getsentry/snuba"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "86400000"
+      }
+    },
+    "scheduled-subscriptions-generic-metrics-counters": {
+      "pipeline": "generic-metrics",
+      "description": "Scheduled subscriptions",
+      "declaredProducers": [
+        "getsentry/snuba"
+      ],
+      "declaredConsumers": [
+        "getsentry/snuba"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "86400000"
+      }
+    },
+    "scheduled-subscriptions-metrics": {
+      "pipeline": "release-health",
+      "description": "Scheduled subscriptions",
+      "declaredProducers": [
+        "getsentry/snuba"
+      ],
+      "declaredConsumers": [
+        "getsentry/snuba"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "86400000"
+      }
+    },
+    "scheduled-subscriptions-transactions": {
+      "pipeline": "transactions",
+      "description": "Scheduled subscriptions",
+      "declaredProducers": [
+        "getsentry/snuba"
+      ],
+      "declaredConsumers": [
+        "getsentry/snuba"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "86400000"
+      }
+    },
+    "shared-resources-inventory": {
+      "pipeline": null,
+      "description": "Per-record inventory change stream for shared storage resources. Producers emit WRITE/UPDATE/DELETE records describing what they store; consumers reconstruct current bytes-stored per app_feature for use as COGS enrichment data.",
+      "declaredProducers": [
+        "getsentry/objectstore"
+      ],
+      "declaredConsumers": [
+        "getsentry/super-big-consumers"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "86400000"
+      }
+    },
+    "shared-resources-usage": {
+      "pipeline": null,
+      "description": "CoGS data extracted from various resources",
+      "declaredProducers": [
+        "getsentry/snuba"
+      ],
+      "declaredConsumers": [
+        "getsentry/super-big-consumers"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "86400000"
+      }
+    },
+    "snuba-commit-log": {
+      "pipeline": "errors",
+      "description": "Commit log topic for errors pipeline",
+      "declaredProducers": [
+        "getsentry/snuba"
+      ],
+      "declaredConsumers": [
+        "getsentry/sentry",
+        "getsentry/snuba"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "cleanup.policy": "compact,delete",
+        "min.compaction.lag.ms": "3600000",
+        "retention.ms": "86400000",
+        "segment.bytes": "104857600",
+        "segment.ms": "3600000"
+      }
+    },
+    "snuba-dead-letter-accepted-outcomes": {
+      "pipeline": "items",
+      "description": "DLQ for snuba-items accepted outcomes",
+      "declaredProducers": [
+        "getsentry/snuba"
+      ],
+      "declaredConsumers": [],
+      "schemaType": "protobuf",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "604800000",
+        "max.message.bytes": "10000000"
+      }
+    },
+    "snuba-dead-letter-generic-events": {
+      "pipeline": "generic-events",
+      "description": "DLQ for generic-events",
+      "declaredProducers": [
+        "getsentry/snuba"
+      ],
+      "declaredConsumers": [],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "604800000"
+      }
+    },
+    "snuba-dead-letter-generic-metrics": {
+      "pipeline": "generic-metrics",
+      "description": "DLQ for snuba-generic-metrics",
+      "declaredProducers": [
+        "getsentry/snuba"
+      ],
+      "declaredConsumers": [],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "604800000",
+        "max.message.bytes": "10000000"
+      }
+    },
+    "snuba-dead-letter-group-attributes": {
+      "pipeline": null,
+      "description": "DLQ for group-attributes",
+      "declaredProducers": [
+        "getsentry/snuba"
+      ],
+      "declaredConsumers": [],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "604800000"
+      }
+    },
+    "snuba-dead-letter-items": {
+      "pipeline": "items",
+      "description": "DLQ for snuba-items",
+      "declaredProducers": [
+        "getsentry/snuba"
+      ],
+      "declaredConsumers": [],
+      "schemaType": "protobuf",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "604800000",
+        "max.message.bytes": "10000000"
+      }
+    },
+    "snuba-dead-letter-metrics": {
+      "pipeline": "release-health",
+      "description": "DLQ for snuba-metrics",
+      "declaredProducers": [
+        "getsentry/snuba"
+      ],
+      "declaredConsumers": [],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "604800000",
+        "max.message.bytes": "10000000"
+      }
+    },
+    "snuba-dead-letter-querylog": {
+      "pipeline": null,
+      "description": "DLQ for snuba-queries",
+      "declaredProducers": [
+        "getsentry/snuba"
+      ],
+      "declaredConsumers": [],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "604800000",
+        "max.message.bytes": "50000000"
+      }
+    },
+    "snuba-dead-letter-replays": {
+      "pipeline": "replays",
+      "description": "DLQ for ingest-replay-events",
+      "declaredProducers": [
+        "getsentry/snuba"
+      ],
+      "declaredConsumers": [],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "604800000",
+        "max.message.bytes": "10000000"
+      }
+    },
+    "snuba-generic-events-commit-log": {
+      "pipeline": "generic-events",
+      "description": "Commit log topic for generic events pipeline",
+      "declaredProducers": [
+        "getsentry/snuba"
+      ],
+      "declaredConsumers": [
+        "getsentry/sentry",
+        "getsentry/snuba"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "cleanup.policy": "compact,delete",
+        "min.compaction.lag.ms": "3600000",
+        "retention.ms": "86400000",
+        "segment.bytes": "104857600",
+        "segment.ms": "3600000"
+      }
+    },
+    "snuba-generic-metrics-counters-commit-log": {
+      "pipeline": "generic-metrics",
+      "description": "Commit log topic for generic metrics counters pipeline",
+      "declaredProducers": [
+        "getsentry/snuba"
+      ],
+      "declaredConsumers": [
+        "getsentry/sentry",
+        "getsentry/snuba"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "cleanup.policy": "compact,delete",
+        "min.compaction.lag.ms": "3600000",
+        "retention.ms": "86400000",
+        "segment.bytes": "104857600",
+        "segment.ms": "3600000"
+      }
+    },
+    "snuba-generic-metrics": {
+      "pipeline": "generic-metrics",
+      "description": "Generic metrics for Snuba",
+      "declaredProducers": [
+        "getsentry/sentry"
+      ],
+      "declaredConsumers": [
+        "getsentry/snuba"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "message.timestamp.type": "LogAppendTime",
+        "retention.ms": "86400000",
+        "max.message.bytes": "10000000"
+      }
+    },
+    "snuba-items-commit-log": {
+      "pipeline": "items",
+      "description": "Commit log topic for EAP items pipeline.",
+      "declaredProducers": [
+        "getsentry/snuba"
+      ],
+      "declaredConsumers": [
+        "getsentry/snuba"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "cleanup.policy": "compact,delete",
+        "min.compaction.lag.ms": "3600000",
+        "retention.ms": "86400000",
+        "segment.bytes": "104857600",
+        "segment.ms": "3600000"
+      }
+    },
+    "snuba-items": {
+      "pipeline": null,
+      "description": "A generic item topic to insert into EAP",
+      "declaredProducers": [
+        "getsentry/relay"
+      ],
+      "declaredConsumers": [
+        "getsentry/snuba"
+      ],
+      "schemaType": "protobuf",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "86400000",
+        "max.message.bytes": "10000000",
+        "message.timestamp.type": "LogAppendTime"
+      }
+    },
+    "snuba-llm-proxy-cost": {
+      "pipeline": "llm-proxy",
+      "description": "Per-request LLM cost data from the LLM proxy with org attribution",
+      "declaredProducers": [
+        "getsentry/ops"
+      ],
+      "declaredConsumers": [
+        "getsentry/snuba"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "86400000",
+        "segment.bytes": "262144000"
+      }
+    },
+    "snuba-lw-deletions-eap-items": {
+      "pipeline": "items",
+      "description": "Snuba Lightweight Deletes (EAP Items)",
+      "declaredProducers": [
+        "getsentry/snuba"
+      ],
+      "declaredConsumers": [
+        "getsentry/snuba"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "max.message.bytes": "50000000",
+        "retention.ms": "86400000",
+        "message.timestamp.type": "LogAppendTime"
+      }
+    },
+    "snuba-lw-deletions-generic-events": {
+      "pipeline": "generic-events",
+      "description": "Snuba Lightweight Deletes Generic Events (search issues)",
+      "declaredProducers": [
+        "getsentry/snuba"
+      ],
+      "declaredConsumers": [
+        "getsentry/snuba"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "max.message.bytes": "50000000",
+        "retention.ms": "86400000",
+        "message.timestamp.type": "LogAppendTime"
+      }
+    },
+    "snuba-metrics-commit-log": {
+      "pipeline": "release-health",
+      "description": "Commit log topic for release health pipeline",
+      "declaredProducers": [
+        "getsentry/snuba"
+      ],
+      "declaredConsumers": [
+        "getsentry/sentry",
+        "getsentry/snuba"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "cleanup.policy": "compact,delete",
+        "min.compaction.lag.ms": "3600000",
+        "retention.ms": "86400000",
+        "segment.bytes": "104857600",
+        "segment.ms": "3600000"
+      }
+    },
+    "snuba-metrics": {
+      "pipeline": "release-health",
+      "description": "Release health metrics",
+      "declaredProducers": [
+        "getsentry/sentry"
+      ],
+      "declaredConsumers": [
+        "getsentry/snuba"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "message.timestamp.type": "LogAppendTime",
+        "max.message.bytes": "10000000",
+        "retention.ms": "86400000"
+      }
+    },
+    "snuba-profile-chunks": {
+      "pipeline": "profiles",
+      "description": "Profile chunks for continuous profiling",
+      "declaredProducers": [
+        "getsentry/vroom"
+      ],
+      "declaredConsumers": [
+        "getsentry/snuba"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "86400000",
+        "max.message.bytes": "52428800"
+      }
+    },
+    "snuba-queries": {
+      "pipeline": null,
+      "description": "Snuba querylog",
+      "declaredProducers": [
+        "getsentry/snuba"
+      ],
+      "declaredConsumers": [
+        "getsentry/snuba"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "max.message.bytes": "50000000",
+        "retention.ms": "86400000",
+        "message.timestamp.type": "LogAppendTime"
+      }
+    },
+    "snuba-transactions-commit-log": {
+      "pipeline": "transactions",
+      "description": "Commit log topic for transactions pipeline",
+      "declaredProducers": [
+        "getsentry/snuba"
+      ],
+      "declaredConsumers": [
+        "getsentry/sentry",
+        "getsentry/snuba"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "cleanup.policy": "compact,delete",
+        "min.compaction.lag.ms": "3600000",
+        "retention.ms": "86400000",
+        "segment.bytes": "104857600",
+        "segment.ms": "3600000"
+      }
+    },
+    "snuba-uptime-results": {
+      "pipeline": "uptime",
+      "description": "uptime check results for snuba",
+      "declaredProducers": [
+        "getsentry/sentry"
+      ],
+      "declaredConsumers": [
+        "getsentry/snuba"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "message.timestamp.type": "LogAppendTime",
+        "retention.ms": "86400000"
+      }
+    },
+    "subscription-results-eap-items": {
+      "pipeline": "items",
+      "description": "Subscription results for EAP items",
+      "declaredProducers": [
+        "getsentry/snuba"
+      ],
+      "declaredConsumers": [
+        "getsentry/sentry"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "86400000"
+      }
+    },
+    "taskworker-control": {
+      "pipeline": "taskworker",
+      "description": "Taskworker tasks to be executed",
+      "declaredProducers": [
+        "getsentry/sentry"
+      ],
+      "declaredConsumers": [
+        "getsentry/taskbroker"
+      ],
+      "schemaType": "protobuf",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "message.timestamp.type": "LogAppendTime",
+        "max.message.bytes": "10000000",
+        "retention.ms": "86400000"
+      }
+    },
+    "taskworker-dlq": {
+      "pipeline": "taskworker",
+      "description": "DLQ for taskworker",
+      "declaredProducers": [
+        "getsentry/taskbroker"
+      ],
+      "declaredConsumers": [
+        "getsentry/taskbroker"
+      ],
+      "schemaType": "protobuf",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "604800000",
+        "max.message.bytes": "10000000"
+      }
+    },
+    "taskworker": {
+      "pipeline": "taskworker",
+      "description": "Taskworker tasks to be executed",
+      "declaredProducers": [
+        "getsentry/sentry"
+      ],
+      "declaredConsumers": [
+        "getsentry/taskbroker"
+      ],
+      "schemaType": "protobuf",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "message.timestamp.type": "LogAppendTime",
+        "max.message.bytes": "10000000",
+        "retention.ms": "86400000"
+      }
+    },
+    "transactions-subscription-results": {
+      "pipeline": "transactions",
+      "description": "Transactions Subscription Results",
+      "declaredProducers": [
+        "getsentry/snuba"
+      ],
+      "declaredConsumers": [
+        "getsentry/sentry"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "retention.ms": "86400000"
+      }
+    },
+    "transactions": {
+      "pipeline": "transactions",
+      "description": "Transactions data for Snuba",
+      "declaredProducers": [
+        "getsentry/sentry"
+      ],
+      "declaredConsumers": [
+        "getsentry/snuba",
+        "getsentry/super-big-consumers"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "max.message.bytes": "25000000",
+        "message.timestamp.type": "LogAppendTime",
+        "retention.ms": "86400000"
+      }
+    },
+    "uptime-results": {
+      "pipeline": "uptime",
+      "description": "uptime check results",
+      "declaredProducers": [
+        "getsentry/uptime-checker"
+      ],
+      "declaredConsumers": [
+        "getsentry/sentry"
+      ],
+      "schemaType": "json",
+      "creationConfig": {
+        "compression.type": "lz4",
+        "message.timestamp.type": "LogAppendTime",
+        "retention.ms": "86400000"
+      }
+    }
+  }
+}

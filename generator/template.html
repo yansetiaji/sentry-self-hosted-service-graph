@@ -1,0 +1,1812 @@
+<!doctype html>
+<!-- AI agents: read AGENTS.md (root of the service-graph folder) before editing. This is the template;
+     sentry-self-hosted-graph.html is generated from it by generator/build.mjs. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__PAGE_TITLE__</title>
+<meta name="description" content="Interactive dependency and data-flow graph of Sentry self-hosted: Compose services, Kafka topics and consumer groups, ClickHouse tables, Redis key-spaces, Postgres domains, volumes and S3.">
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f9f9f9;
+  --surface-1: #ffffff;
+  --surface-2: #f2f2f2;
+  --surface-3: #e9e9e9;
+  --ink-1: #191919;
+  --ink-2: #666666;
+  --ink-3: #8a8a8a;
+  --hairline: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.12);
+  --accent: #257de0;
+  --accent-ink: #ffffff;
+  --fam-sentry: #257de0;
+  --fam-kafka: #f47230;
+  --fam-snuba: #00b894;
+  --fam-redis: #f2a600;
+  --fam-edge: #ee7fac;
+  --fam-postgres: #008a17;
+  --fam-clickhouse: #6a4ce2;
+  --fam-storage: #ec4647;
+  --fam-neutral: #8a8a8a;
+  --status-good: #0aac23;
+  --status-warning: #fbb315;
+  --status-serious: #f18a59;
+  --status-critical: #dc3c3d;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface-0: #0b0b0b;
+    --surface-1: #191919;
+    --surface-2: #222222;
+    --surface-3: #2c2c2c;
+    --ink-1: #efefef;
+    --ink-2: #9c9c9c;
+    --ink-3: #7a7a7a;
+    --hairline: #303030;
+    --axis: #474747;
+    --border: rgba(255, 255, 255, 0.12);
+    --accent: #338ced;
+    --accent-ink: #0b0b0b;
+    --fam-sentry: #338ced;
+    --fam-kafka: #e76624;
+    --fam-snuba: #00a888;
+    --fam-redis: #d28e05;
+    --fam-edge: #e24d8b;
+    --fam-postgres: #0aac23;
+    --fam-clickhouse: #9887ef;
+    --fam-storage: #eb6263;
+    --fam-neutral: #8f8f8f;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-0: #0b0b0b;
+  --surface-1: #191919;
+  --surface-2: #222222;
+  --surface-3: #2c2c2c;
+  --ink-1: #efefef;
+  --ink-2: #9c9c9c;
+  --ink-3: #7a7a7a;
+  --hairline: #303030;
+  --axis: #474747;
+  --border: rgba(255, 255, 255, 0.12);
+  --accent: #338ced;
+  --accent-ink: #0b0b0b;
+  --fam-sentry: #338ced;
+  --fam-kafka: #e76624;
+  --fam-snuba: #00a888;
+  --fam-redis: #d28e05;
+  --fam-edge: #e24d8b;
+  --fam-postgres: #0aac23;
+  --fam-clickhouse: #9887ef;
+  --fam-storage: #eb6263;
+  --fam-neutral: #8f8f8f;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--surface-0);
+  color: var(--ink-1);
+  font: 13px/1.45 var(--font);
+  overflow: hidden;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button, select, input { font: inherit; color: inherit; }
+button {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+button:hover { background: var(--surface-2); }
+button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+select, input[type="search"], input[type="text"] {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 8px;
+  min-width: 0;
+}
+code, .mono { font-family: var(--mono); font-size: 12px; }
+
+.app { display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); height: 100vh; height: 100dvh; }
+.topbar {
+  display: flex; align-items: center; gap: 12px;
+  padding: 8px 16px;
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--hairline);
+  min-width: 0;
+}
+.brand { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.brand h1 { font-size: 15px; margin: 0; font-weight: 650; }
+.tag { font-size: 11px; color: var(--ink-2); border: 1px solid var(--border); border-radius: 999px; padding: 0 7px; }
+.tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; flex: 1 1 auto; min-width: 0; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button { border: none; background: transparent; border-radius: 6px; padding: 6px 10px; color: var(--ink-2); white-space: nowrap; }
+.tabs button[aria-selected="true"] { background: var(--surface-3); color: var(--ink-1); font-weight: 600; }
+.search { position: relative; flex: 0 1 260px; min-width: 120px; }
+.search input { width: 100%; }
+.search-results {
+  position: absolute; top: calc(100% + 4px); right: 0; left: 0; z-index: 30;
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow);
+  max-height: 360px; overflow: auto; padding: 4px;
+}
+.search-results button { display: flex; width: 100%; justify-content: space-between; gap: 8px; border: none; text-align: left; padding: 5px 8px; }
+.search-results button span:last-child { color: var(--ink-2); font-size: 11px; white-space: nowrap; }
+.icon-btn { padding: 4px 8px; }
+.only-narrow { display: none; }
+
+.main { display: grid; grid-template-columns: 272px minmax(0, 1fr) 340px; min-height: 0; }
+.sidebar, .details {
+  background: var(--surface-1);
+  overflow: auto;
+  min-height: 0;
+}
+.sidebar { border-right: 1px solid var(--hairline); padding: 12px 16px 24px; }
+.details { border-left: 1px solid var(--hairline); display: flex; flex-direction: column; }
+.panel-title { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-2); margin: 16px 0 6px; }
+.panel-title:first-child { margin-top: 0; }
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.stack > * + * { margin-top: 6px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.seg button { border: none; border-radius: 0; padding: 4px 10px; background: var(--surface-1); }
+.seg button[aria-pressed="true"] { background: var(--surface-3); font-weight: 600; }
+.check { display: flex; align-items: center; gap: 8px; padding: 2px 0; cursor: pointer; min-width: 0; }
+.check input { margin: 0; flex: none; }
+.check .lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.check .count { margin-left: auto; color: var(--ink-3); font-size: 11px; }
+.swatch { flex: none; display: inline-block; vertical-align: middle; }
+details.group { border-top: 1px solid var(--hairline); padding: 4px 0; }
+details.group > summary { list-style: none; display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 4px 0; }
+details.group > summary::-webkit-details-marker { display: none; }
+details.group > summary .chev { transition: transform 0.15s; color: var(--ink-3); }
+details.group[open] > summary .chev { transform: rotate(90deg); }
+.svc-list { padding-left: 22px; }
+.badge { display: inline-block; font-size: 10.5px; border-radius: 999px; padding: 0 6px; border: 1px solid var(--border); color: var(--ink-2); white-space: nowrap; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--border); border-radius: 999px; padding: 1px 4px 1px 8px; font-size: 12px; background: var(--surface-2); max-width: 100%; }
+.chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip button { border: none; background: transparent; padding: 0 4px; color: var(--ink-2); }
+.hint { color: var(--ink-2); font-size: 12px; }
+.muted { color: var(--ink-3); }
+
+.canvas-wrap { position: relative; min-width: 0; min-height: 0; background: var(--surface-1); }
+#cy { position: absolute; inset: 0; }
+.canvas-toolbar {
+  position: absolute; top: 10px; left: 10px; right: 10px; z-index: 5;
+  display: flex; gap: 6px; flex-wrap: wrap; align-items: center; pointer-events: none;
+}
+.canvas-toolbar > * { pointer-events: auto; }
+.canvas-toolbar .spacer { flex: 1; pointer-events: none; }
+.toolbox { display: flex; gap: 4px; align-items: center; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 3px; box-shadow: var(--shadow); }
+.toolbox button { border: none; }
+.view-note {
+  position: absolute; left: 10px; bottom: 10px; right: 10px; z-index: 4; pointer-events: none;
+  display: flex; justify-content: space-between; gap: 12px; align-items: flex-end;
+}
+.view-note .box { pointer-events: auto; max-width: 640px; background: color-mix(in srgb, var(--surface-1) 92%, transparent); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; color: var(--ink-2); font-size: 12px; }
+.view-note .counts { white-space: nowrap; }
+.tooltip {
+  position: absolute; z-index: 20; pointer-events: none; max-width: 360px;
+  background: var(--surface-1); color: var(--ink-1); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow);
+  padding: 8px 10px; font-size: 12px;
+}
+.tooltip .t-kind { color: var(--ink-2); font-size: 11px; }
+.tooltip .t-title { font-weight: 650; word-break: break-word; }
+.banner { position: absolute; z-index: 40; top: 60px; left: 50%; transform: translateX(-50%); max-width: min(680px, calc(100% - 32px)); background: var(--surface-1); border: 1px solid var(--status-critical); border-left-width: 4px; border-radius: 8px; padding: 12px 14px; box-shadow: var(--shadow); }
+.banner strong { display: block; margin-bottom: 4px; }
+
+.details-tabs { display: flex; gap: 2px; padding: 8px 12px 0; border-bottom: 1px solid var(--hairline); position: sticky; top: 0; background: var(--surface-1); z-index: 2; }
+.details-tabs button { border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 6px 10px; color: var(--ink-2); background: transparent; }
+.details-tabs button[aria-selected="true"] { color: var(--ink-1); border-bottom-color: var(--ink-1); font-weight: 600; }
+.details-tabs .close-details { margin-left: auto; }
+.details-body { padding: 12px 16px 32px; overflow: auto; min-height: 0; flex: 1; }
+.d-head { display: flex; gap: 10px; align-items: flex-start; }
+.d-head h2 { margin: 0; font-size: 16px; word-break: break-word; }
+.d-kind { color: var(--ink-2); font-size: 12px; }
+.d-summary { margin: 8px 0 10px; }
+.d-actions { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 4px; }
+.kv { display: grid; grid-template-columns: minmax(90px, 34%) 1fr; gap: 3px 10px; margin: 6px 0; font-size: 12px; }
+.kv dt { color: var(--ink-2); word-break: break-word; }
+.kv dd { margin: 0; word-break: break-word; }
+.kv ul { margin: 0; padding-left: 16px; }
+.section-h { font-size: 12px; font-weight: 650; margin: 14px 0 4px; display: flex; align-items: center; gap: 6px; }
+.conn { list-style: none; margin: 0; padding: 0; }
+.conn li { display: grid; grid-template-columns: 18px 1fr; gap: 6px; padding: 3px 0; border-bottom: 1px solid var(--hairline); font-size: 12px; }
+.conn li:last-child { border-bottom: none; }
+.conn .dir { color: var(--ink-3); text-align: center; }
+.conn .other { font-weight: 600; }
+.conn .sub { color: var(--ink-2); display: block; word-break: break-word; }
+.conn li.off { opacity: 0.55; }
+.linkish { background: none; border: none; padding: 0; color: var(--accent); cursor: pointer; text-align: left; font: inherit; }
+.linkish:hover { text-decoration: underline; }
+.evidence { margin: 0; padding-left: 16px; font-size: 12px; }
+.evidence li { word-break: break-all; }
+.sev { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 650; border-radius: 999px; padding: 0 8px; border: 1px solid var(--border); white-space: nowrap; }
+.sev i { font-style: normal; width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.sev.warning i { background: var(--status-warning); }
+.sev.notice i { background: var(--status-serious); }
+.sev.info i { background: var(--ink-3); }
+.finding { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
+.finding h3 { font-size: 13px; margin: 6px 0 4px; }
+.finding p { margin: 4px 0 8px; color: var(--ink-1); }
+.legend-grid { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; font-size: 12px; }
+.status-pill { display: inline-block; font-size: 11px; border-radius: 999px; padding: 0 7px; background: var(--surface-3); color: var(--ink-1); }
+
+.overlay { position: absolute; inset: 0; z-index: 30; background: var(--surface-1); display: flex; flex-direction: column; }
+.overlay[hidden] { display: none; }
+.overlay-head { display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--hairline); flex-wrap: wrap; }
+.overlay-head input { flex: 1 1 200px; }
+.table-wrap { overflow: auto; flex: 1; }
+table.rel { border-collapse: collapse; width: 100%; font-size: 12px; }
+table.rel th, table.rel td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+table.rel th { position: sticky; top: 0; background: var(--surface-2); font-weight: 650; }
+table.rel td:nth-child(4) { color: var(--ink-2); }
+
+@media (max-width: 1180px) {
+  .main { grid-template-columns: 280px minmax(0, 1fr); }
+  .details { position: absolute; right: 0; top: 0; bottom: 0; width: min(400px, 100%); z-index: 25; box-shadow: var(--shadow); transform: translateX(100%); transition: transform 0.2s; }
+  .app.details-open .details { transform: none; }
+  .main { position: relative; }
+}
+@media (max-width: 820px) {
+  .main { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: absolute; left: 0; top: 0; bottom: 0; width: min(320px, 100%); z-index: 26; box-shadow: var(--shadow); transform: translateX(-100%); transition: transform 0.2s; }
+  .app.sidebar-open .sidebar { transform: none; }
+  .only-narrow { display: inline-flex; }
+  .topbar { display: grid; min-width: 0; overflow: hidden; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "menu search theme" "tabs tabs tabs"; gap: 8px; padding: 8px 16px; }
+  #toggle-sidebar { grid-area: menu; }
+  .brand { display: none; }
+  .search { grid-area: search; min-width: 0; }
+  #theme-btn { grid-area: theme; }
+  .tabs { grid-area: tabs; }
+  .view-note .box.summary { display: none; }
+  .canvas-toolbar .toolbox .hint { display: none; }
+}
+@media (forced-colors: active) {
+  .tabs button[aria-selected="true"], .seg button[aria-pressed="true"] { outline: 2px solid CanvasText; }
+}
+</style>
+</head>
+<body data-status="loading">
+<noscript><p style="padding:16px">This page needs JavaScript (and network access to load Cytoscape.js from a CDN).</p></noscript>
+<div class="app" id="app">
+  <header class="topbar">
+    <button class="icon-btn only-narrow" id="toggle-sidebar" aria-controls="sidebar" aria-expanded="false" title="Filters">☰ Filters</button>
+    <div class="brand"><h1>Sentry self-hosted</h1><span class="tag" id="version-tag"></span></div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Views"></nav>
+    <div class="search">
+      <input type="search" id="search" placeholder="Find service, topic, table…  ( / )" aria-label="Find a node" autocomplete="off">
+      <div class="search-results" id="search-results" hidden></div>
+    </div>
+    <button class="icon-btn" id="theme-btn" title="Theme: follow system">◐</button>
+  </header>
+  <div class="main" id="main">
+    <aside class="sidebar" id="sidebar" aria-label="Filters">
+      <div class="panel-title">Compose profile</div>
+      <div class="seg" role="group" aria-label="Compose profile">
+        <button type="button" data-profile="feature-complete" aria-pressed="true" title="COMPOSE_PROFILES=feature-complete (all services)">feature-complete</button>
+        <button type="button" data-profile="errors-only" aria-pressed="false" title="COMPOSE_PROFILES=errors-only">errors-only</button>
+      </div>
+      <div class="hint" id="profile-hint"></div>
+
+      <div class="panel-title">Focus (per-service graph)</div>
+      <div class="stack">
+        <div class="chips" id="focus-chips"></div>
+        <div class="row">
+          <label class="hint" for="focus-add">Add</label>
+          <select id="focus-add" style="flex:1"></select>
+        </div>
+        <div class="row">
+          <label class="hint" for="focus-depth">Depth</label>
+          <select id="focus-depth">
+            <option value="1">1 hop</option><option value="2">2 hops</option><option value="3">3 hops</option><option value="4">4 hops</option><option value="99">all</option>
+          </select>
+          <label class="hint" for="focus-dir">Direction</label>
+          <select id="focus-dir">
+            <option value="both">both</option><option value="out">outgoing →</option><option value="in">incoming ←</option>
+          </select>
+        </div>
+        <div class="hint">Outgoing follows arrows: dependencies, calls, data sent. Incoming: who depends on or sends to it. Double-click a node to focus it.</div>
+      </div>
+
+      <div class="panel-title">Pipeline</div>
+      <div class="stack">
+        <select id="pipeline" aria-label="Highlight a pipeline" style="width:100%"></select>
+        <label class="check"><input type="checkbox" id="pipeline-only" checked><span class="lbl">Show only the pipeline</span></label>
+        <div class="hint" id="pipeline-summary"></div>
+      </div>
+
+      <div class="panel-title">Layers in this view</div>
+      <div id="edge-toggles" class="stack"></div>
+
+      <div class="panel-title">Node kinds in this view</div>
+      <div id="kind-toggles"></div>
+
+      <div class="panel-title">Options</div>
+      <div class="stack">
+        <label class="check"><input type="checkbox" id="opt-idle"><span class="lbl">Hide idle / legacy topics, tables &amp; key-spaces</span></label>
+        <label class="check"><input type="checkbox" id="opt-bundle" checked><span class="lbl">Bundle x-* template dependencies</span></label>
+        <label class="check"><input type="checkbox" id="opt-conditional"><span class="lbl">Show paths that are off by default</span></label>
+        <label class="check"><input type="checkbox" id="opt-install"><span class="lbl">Show install / operator scripts</span></label>
+        <label class="check"><input type="checkbox" id="opt-labels" checked><span class="lbl">Node labels</span></label>
+        <label class="check"><input type="checkbox" id="opt-edge-labels"><span class="lbl">Edge labels</span></label>
+        <label class="check"><input type="checkbox" id="opt-animate"><span class="lbl">Animate data flow</span></label>
+      </div>
+
+      <div class="panel-title">Services <span class="muted" id="svc-count"></span></div>
+      <div class="row" style="margin-bottom:4px">
+        <input type="search" id="svc-filter" placeholder="Filter list" aria-label="Filter services" style="flex:1">
+        <button type="button" id="svc-all">All</button>
+        <button type="button" id="svc-none">None</button>
+      </div>
+      <div id="svc-groups"></div>
+
+      <div class="panel-title">About this data</div>
+      <div class="hint" id="about"></div>
+    </aside>
+
+    <section class="canvas-wrap" id="canvas-wrap" aria-label="Graph">
+      <div id="cy" role="img" aria-label="Dependency graph canvas"></div>
+      <div class="canvas-toolbar">
+        <div class="toolbox">
+          <label class="hint" for="layout-select" style="padding-left:6px">Layout</label>
+          <select id="layout-select" aria-label="Layout">
+            <option value="dagre-lr">Layered →</option>
+            <option value="dagre-tb">Layered ↓</option>
+            <option value="fcose">Force</option>
+            <option value="concentric">Concentric</option>
+          </select>
+          <button type="button" id="relayout" title="Run the layout again">Re-layout</button>
+          <button type="button" id="fit" title="Fit to screen (f)">Fit</button>
+        </div>
+        <div class="spacer"></div>
+        <div class="toolbox">
+          <button type="button" id="reset" title="Reset filters, focus and selection for this view">Reset</button>
+          <button type="button" id="table-btn" title="Visible relations as a table">Table</button>
+          <button type="button" id="png-btn" title="Download a PNG of the visible graph">PNG</button>
+          <button type="button" id="json-btn" title="Download the visible subgraph as JSON">JSON</button>
+          <button type="button" id="details-btn" class="details-toggle" title="Show the details panel">Details</button>
+        </div>
+      </div>
+      <div class="view-note">
+        <div class="box summary" id="view-summary"></div>
+        <div class="box counts" id="counts"></div>
+      </div>
+      <div class="tooltip" id="tooltip" hidden></div>
+      <div class="banner" id="banner" role="alert" hidden></div>
+      <div class="overlay" id="table-overlay" hidden>
+        <div class="overlay-head">
+          <strong>Visible relations</strong>
+          <input type="search" id="table-filter" placeholder="Filter rows" aria-label="Filter table rows">
+          <span class="hint" id="table-count"></span>
+          <button type="button" id="table-close">Close</button>
+        </div>
+        <div class="table-wrap">
+          <table class="rel">
+            <thead><tr><th>From</th><th>Relation</th><th>To</th><th>Detail</th><th>Evidence</th></tr></thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <aside class="details" id="details" aria-label="Details">
+      <div class="details-tabs" role="tablist">
+        <button type="button" data-dtab="details" aria-selected="true">Details</button>
+        <button type="button" data-dtab="findings" aria-selected="false">Findings <span class="muted" id="findings-count"></span></button>
+        <button type="button" data-dtab="legend" aria-selected="false">Legend</button>
+        <button type="button" class="close-details details-toggle" title="Close panel">✕</button>
+      </div>
+      <div class="details-body" id="details-body"></div>
+    </aside>
+  </div>
+</div>
+
+<script type="application/json" id="graph-data">/*__GRAPH_DATA__*/</script>
+
+<!-- Graph libraries (exact versions + Subresource Integrity). Needs network access. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.34.5/cytoscape.min.js" integrity="sha384-LFcF7GCXXIXPz3XMX+vCw/WTYgkytSemMjU7zGvpJnG7Ujn2vYV4jaQIzLI5p7dg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dagre/0.8.5/dagre.min.js" integrity="sha384-2IH3T69EIKYC4c+RXZifZRvaH5SRUdacJW7j6HtE5rQbvLhKKdawxq6vpIzJ7j9M" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdn.jsdelivr.net/npm/cytoscape-dagre@2.5.0/cytoscape-dagre.js" integrity="sha384-u69h9ebXeSjlg6q/rb1zKTRAGu/h8deCl0409xpS/QJctMKnc4M9Fzkm01VOQdeF" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/layout-base/2.0.1/layout-base.min.js" integrity="sha384-FEPAH8dm25rNvb7QSxLrd6iTiHSulxuZZrPZaHr9WTN8C0HLtbPlFzikaBtrWnxe" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdn.jsdelivr.net/npm/cose-base@2.2.0/cose-base.js" integrity="sha384-RswRBkrMsPUYpJLbZ1CVA08zbNzAkykE2oGJTujBwfjWNdfxv2WVjLJNqv1LhAOp" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdn.jsdelivr.net/npm/cytoscape-fcose@2.2.0/cytoscape-fcose.js" integrity="sha384-uk5Wbjq1+KqUdHO30w7N7GrEGdzBhaJeW9o/ANF6v9+yx3M/cBmoX51C000JNCUf" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+<script>
+(function () {
+  'use strict';
+
+  // -------------------------------------------------------------------------
+  // Boot / error surface
+  // -------------------------------------------------------------------------
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const banner = $('#banner');
+  function showBanner(title, text) {
+    banner.innerHTML = '<strong>' + esc(title) + '</strong>' + esc(text || '');
+    banner.hidden = false;
+  }
+  window.addEventListener('error', (e) => {
+    document.body.dataset.status = 'error';
+    document.body.dataset.error = String(e.message || e);
+    showBanner('Something went wrong while drawing the graph.', ' ' + (e.message || e));
+  });
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  const DATA = JSON.parse($('#graph-data').textContent);
+  if (!window.cytoscape) {
+    document.body.dataset.status = 'error';
+    document.body.dataset.error = 'cytoscape-missing';
+    showBanner('Could not load the graph library (Cytoscape.js) from the CDN.', ' This page loads its libraries from cdnjs.cloudflare.com and cdn.jsdelivr.net, so it needs internet access. The raw data is embedded in this file and also saved as graph-data.json next to it.');
+    return;
+  }
+  try { if (window.cytoscapeDagre) window.cytoscape.use(window.cytoscapeDagre); } catch (e) { /* already registered */ }
+  try { if (window.cytoscapeFcose) window.cytoscape.use(window.cytoscapeFcose); } catch (e) { /* already registered */ }
+  const HAS_DAGRE = Boolean(window.dagre && window.cytoscapeDagre);
+  const HAS_FCOSE = Boolean(window.cytoscapeFcose);
+
+  // -------------------------------------------------------------------------
+  // Indexes
+  // -------------------------------------------------------------------------
+  const nodeById = new Map(DATA.nodes.map((n) => [n.id, n]));
+  const edgeById = new Map(DATA.edges.map((e) => [e.id, e]));
+  const viewById = new Map(DATA.views.map((v) => [v.id, v]));
+  const pipelineById = new Map(DATA.pipelines.map((p) => [p.id, p]));
+  const famById = new Map(DATA.families.map((f) => [f.id, f]));
+  const catById = new Map(DATA.categories.map((c) => [c.id, c]));
+  const incident = new Map();
+  for (const e of DATA.edges) {
+    (incident.get(e.source) || incident.set(e.source, []).get(e.source)).push(e);
+    (incident.get(e.target) || incident.set(e.target, []).get(e.target)).push(e);
+  }
+  const TRACE_TYPES = new Set(DATA.traceEdgeTypes);
+  const services = DATA.nodes.filter((n) => n.kind === 'service');
+  const KIND_VIEW = { 'kafka-topic': 'kafka', 'kafka-group': 'kafka', 'ch-database': 'clickhouse', 'ch-table': 'clickhouse', 'ch-mv': 'clickhouse', 'redis-db': 'redis', 'redis-keyspace': 'redis', 'pg-database': 'postgres', 'pg-domain': 'postgres', 's3-bucket': 'volumes', 'seaweed-component': 'volumes', volume: 'volumes', 'bind-mount': 'volumes', template: 'services', external: 'services', 'install-step': 'everything' };
+
+  // -------------------------------------------------------------------------
+  // State (mirrored into the URL hash)
+  // -------------------------------------------------------------------------
+  const state = {
+    view: DATA.views[0].id,
+    profile: 'feature-complete',
+    hiddenServices: new Set(),
+    edgeToggles: {},
+    kindToggles: {},
+    hideIdle: {},
+    layout: {},
+    options: { bundle: true, conditional: false, install: false, labels: true, edgeLabels: false, animate: false },
+    focus: [],
+    depth: 2,
+    dir: 'both',
+    pipeline: '',
+    pipelineOnly: true,
+    selected: null,
+    trace: null,
+    highlight: null,
+    dtab: 'details',
+  };
+  const view = () => viewById.get(state.view);
+  const edgeOn = (v, t) => (state.edgeToggles[v.id] && t in state.edgeToggles[v.id] ? state.edgeToggles[v.id][t] : v.edgeTypes[t]);
+  const kindOn = (v, k) => !(state.kindToggles[v.id] && state.kindToggles[v.id][k] === false);
+  const hideIdleFor = (v) => (v.id in state.hideIdle ? state.hideIdle[v.id] : Boolean(v.hideIdleDefault));
+
+  function readHash() {
+    const p = new URLSearchParams(location.hash.replace(/^#/, ''));
+    if (p.get('view') && viewById.has(p.get('view'))) state.view = p.get('view');
+    if (p.get('profile') === 'errors-only') state.profile = 'errors-only';
+    state.focus = (p.get('focus') || '').split(',').filter((id) => nodeById.has(id));
+    if (p.get('depth')) state.depth = Number(p.get('depth')) || 2;
+    if (['both', 'in', 'out'].includes(p.get('dir'))) state.dir = p.get('dir');
+    if (p.get('pipeline') && pipelineById.has(p.get('pipeline'))) state.pipeline = p.get('pipeline');
+    if (p.get('context') === '1') state.pipelineOnly = false;
+    const sel = p.get('sel');
+    if (sel && (nodeById.has(sel) || edgeById.has(sel))) state.selected = { kind: nodeById.has(sel) ? 'node' : 'edge', id: sel };
+    const tr = p.get('trace');
+    if (tr) {
+      const i = tr.indexOf(':');
+      const dir = tr.slice(0, i);
+      const id = tr.slice(i + 1);
+      if (nodeById.has(id) && (dir === 'down' || dir === 'up')) state.trace = { id, dir };
+    }
+    const hide = (p.get('hide') || '').split(',').filter(Boolean).map((s) => 'svc:' + s).filter((id) => nodeById.has(id));
+    state.hiddenServices = new Set(hide);
+    const flags = (p.get('opts') || '').split(',');
+    if (flags.includes('conditional')) state.options.conditional = true;
+    if (flags.includes('install')) state.options.install = true;
+    if (flags.includes('nobundle')) state.options.bundle = false;
+    if (flags.includes('nolabels')) state.options.labels = false;
+    if (flags.includes('edgelabels')) state.options.edgeLabels = true;
+    if (flags.includes('animate')) state.options.animate = true;
+    if (flags.includes('idle')) state.hideIdle[state.view] = false;
+    if (flags.includes('noidle')) state.hideIdle[state.view] = true;
+    if (p.get('layout')) state.layout[state.view] = p.get('layout');
+    if (['details', 'findings', 'legend'].includes(p.get('tab'))) state.dtab = p.get('tab');
+  }
+  function writeHash() {
+    const p = new URLSearchParams();
+    p.set('view', state.view);
+    if (state.profile !== 'feature-complete') p.set('profile', state.profile);
+    if (state.focus.length) {
+      p.set('focus', state.focus.join(','));
+      p.set('depth', String(state.depth));
+      p.set('dir', state.dir);
+    }
+    if (state.pipeline) {
+      p.set('pipeline', state.pipeline);
+      if (!state.pipelineOnly) p.set('context', '1');
+    }
+    if (state.selected) p.set('sel', state.selected.id);
+    if (state.trace) p.set('trace', state.trace.dir + ':' + state.trace.id);
+    if (state.hiddenServices.size) p.set('hide', [...state.hiddenServices].map((s) => s.slice(4)).join(','));
+    const o = state.options;
+    const flags = [];
+    if (o.conditional) flags.push('conditional');
+    if (o.install) flags.push('install');
+    if (!o.bundle) flags.push('nobundle');
+    if (!o.labels) flags.push('nolabels');
+    if (o.edgeLabels) flags.push('edgelabels');
+    if (o.animate) flags.push('animate');
+    if (state.view in state.hideIdle && state.hideIdle[state.view] !== Boolean(view().hideIdleDefault)) flags.push(state.hideIdle[state.view] ? 'noidle' : 'idle');
+    if (flags.length) p.set('opts', flags.join(','));
+    if (state.layout[state.view]) p.set('layout', state.layout[state.view]);
+    if (state.dtab !== 'details') p.set('tab', state.dtab);
+    const next = '#' + p.toString();
+    if (next !== location.hash) history.replaceState(null, '', next);
+  }
+
+  // -------------------------------------------------------------------------
+  // Colours (read from CSS tokens so light/dark stay in one place)
+  // -------------------------------------------------------------------------
+  function token(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+  function hexToRgb(hex) {
+    const h = hex.replace('#', '');
+    const v = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
+    return [parseInt(v.slice(0, 2), 16), parseInt(v.slice(2, 4), 16), parseInt(v.slice(4, 6), 16)];
+  }
+  function mix(a, b, t) {
+    const A = hexToRgb(a);
+    const B = hexToRgb(b);
+    return '#' + A.map((x, i) => Math.round(x * (1 - t) + B[i] * t).toString(16).padStart(2, '0')).join('');
+  }
+  let C = {};
+  function readColors() {
+    const dark = isDark();
+    const surface = token('--surface-1') || (dark ? '#191919' : '#ffffff');
+    C = { surface, ink1: token('--ink-1'), ink2: token('--ink-2'), ink3: token('--ink-3'), hairline: token('--hairline'), accent: token('--accent'), fam: {}, tint: {} };
+    for (const f of DATA.families) {
+      const base = token('--fam-' + f.id) || '#8a8a8a';
+      C.fam[f.id] = base;
+      C.tint[f.id] = mix(surface, base, dark ? 0.26 : 0.16);
+    }
+  }
+  function isDark() {
+    const t = document.documentElement.dataset.theme;
+    if (t === 'dark') return true;
+    if (t === 'light') return false;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+
+  // -------------------------------------------------------------------------
+  // Node sizing (measured text)
+  // -------------------------------------------------------------------------
+  const measure = document.createElement('canvas').getContext('2d');
+  const FONT_FAMILY = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+  function nodeSize(n) {
+    const bold = n.kind === 'service';
+    measure.font = (bold ? '600 ' : '400 ') + '11px ' + FONT_FAMILY;
+    const w = Math.ceil(measure.measureText(n.label).width);
+    const pad = { tag: 30, 'round-hexagon': 34, 'concave-hexagon': 34, rhomboid: 30, 'cut-rectangle': 26, octagon: 30, 'round-octagon': 30, 'round-heptagon': 34, ellipse: 34, barrel: 24 }[shapeOf(n)] || 20;
+    return { w: Math.max(46, w + pad), h: n.kind === 'service' ? 28 : 24 };
+  }
+  function shapeOf(n) {
+    return (DATA.nodeKinds[n.kind] || {}).shape || 'round-rectangle';
+  }
+
+  // -------------------------------------------------------------------------
+  // Cytoscape
+  // -------------------------------------------------------------------------
+  function elements() {
+    const els = [];
+    for (const n of DATA.nodes) {
+      const s = nodeSize(n);
+      els.push({ group: 'nodes', data: { id: n.id, label: n.label, kind: n.kind, family: n.family, status: n.status || 'active', shared: n.shared ? 1 : 0, dlq: n.dlq ? 1 : 0, w: s.w, h: s.h, shape: shapeOf(n) } });
+    }
+    for (const e of DATA.edges) {
+      const sem = (DATA.edgeTypes[e.type] || {}).semantics || 'data';
+      els.push({
+        group: 'edges',
+        data: {
+          id: e.id, source: e.source, target: e.target, type: e.type, family: e.family, semantics: sem,
+          label: e.label || (DATA.edgeTypes[e.type] || {}).label || e.type,
+          access: e.access || '', both: e.bidirectional ? 1 : 0, cond: e.conditional ? 1 : 0, inferred: e.confidence === 'inferred' ? 1 : 0, idle: e.idle ? 1 : 0,
+          condition: e.condition || '', aw: e.items ? Math.min(6, 1.2 + Math.log2(e.items.length + 1)) : 1.4,
+        },
+        classes: TRACE_TYPES.has(e.type) ? 'flowable' : '',
+      });
+    }
+    return els;
+  }
+
+  function stylesheet() {
+    readColors();
+    const fam = (f) => C.fam[f] || C.ink3;
+    return [
+      {
+        selector: 'node',
+        style: {
+          shape: 'data(shape)',
+          width: 'data(w)',
+          height: 'data(h)',
+          'background-color': (el) => C.tint[el.data('family')] || C.surface,
+          'border-color': (el) => fam(el.data('family')),
+          'border-width': 1.5,
+          label: 'data(label)',
+          color: C.ink1,
+          'font-family': FONT_FAMILY,
+          'font-size': 11,
+          'text-valign': 'center',
+          'text-halign': 'center',
+          'min-zoomed-font-size': 0,
+          'overlay-opacity': 0,
+        },
+      },
+      { selector: 'node[kind = "service"]', style: { 'font-weight': 600, 'border-width': 2 } },
+      { selector: 'node[shared = 1]', style: { 'border-width': 3 } },
+      { selector: 'node[dlq = 1]', style: { 'border-style': 'double', 'border-width': 4 } },
+      { selector: 'node[status = "idle"], node[status = "legacy"], node[status = "conditional"]', style: { 'border-style': 'dashed', opacity: 0.62 } },
+      { selector: 'node[kind = "template"], node[kind = "external"], node[kind = "install-step"], node[kind = "bind-mount"]', style: { 'border-style': 'dashed' } },
+      { selector: 'node.nolabel', style: { label: '' } },
+      {
+        selector: 'edge',
+        style: {
+          width: 1.4,
+          'curve-style': 'bezier',
+          'control-point-step-size': 22,
+          'line-color': (el) => fam(el.data('family')),
+          'target-arrow-color': (el) => fam(el.data('family')),
+          'source-arrow-color': (el) => fam(el.data('family')),
+          'target-arrow-shape': 'triangle',
+          'arrow-scale': 0.85,
+          opacity: 0.78,
+          'font-family': FONT_FAMILY,
+          'font-size': 9,
+          color: C.ink2,
+          'text-background-color': C.surface,
+          'text-background-opacity': 0.9,
+          'text-background-padding': 2,
+          'text-rotation': 'autorotate',
+          'min-zoomed-font-size': 7,
+          'overlay-opacity': 0,
+        },
+      },
+      { selector: 'edge[family = "neutral"]', style: { 'line-color': C.ink3, 'target-arrow-color': C.ink3, 'source-arrow-color': C.ink3 } },
+      { selector: 'edge[both = 1]', style: { 'source-arrow-shape': 'triangle' } },
+      { selector: 'edge[semantics = "request"]', style: { 'target-arrow-fill': 'hollow', 'arrow-scale': 1 } },
+      { selector: 'edge[type = "depends_on"]', style: { 'line-style': 'dashed', 'line-dash-pattern': [6, 3] } },
+      { selector: 'edge[type = "depends_on"][label ^= "waits until started"]', style: { 'line-style': 'dotted' } },
+      { selector: 'edge[semantics = "meta"]', style: { 'target-arrow-shape': 'none', 'source-arrow-shape': 'none', 'line-style': 'dotted', opacity: 0.5, width: 1 } },
+      { selector: 'edge[type = "kafka-sync"], edge[type = "kafka-follow"]', style: { 'line-style': 'dashed', 'line-dash-pattern': [4, 3] } },
+      { selector: 'edge[type = "ch-mutate"]', style: { width: 3.2 } },
+      { selector: 'edge[type = "install"]', style: { 'line-style': 'dotted', width: 1.2 } },
+      { selector: 'edge[type ^= "agg-"]', style: { width: 'data(aw)' } },
+      { selector: 'edge[inferred = 1]', style: { opacity: 0.5 } },
+      { selector: 'edge[cond = 1]', style: { 'line-style': 'dashed', 'line-dash-pattern': [2, 4], opacity: 0.55 } },
+      { selector: 'edge[idle = 1]', style: { opacity: 0.35 } },
+      { selector: 'edge.show-label', style: { label: 'data(label)' } },
+      { selector: '.faded', style: { opacity: 0.1, 'text-opacity': 0.2 } },
+      { selector: 'node.hl', style: { opacity: 1, 'text-opacity': 1, 'underlay-color': C.accent, 'underlay-opacity': 0.22, 'underlay-padding': 5, 'underlay-shape': 'round-rectangle' } },
+      { selector: 'edge.hl', style: { opacity: 1, width: 2.6, 'z-index': 10 } },
+      { selector: 'node.focus-root', style: { 'border-color': C.ink1, 'border-width': 3 } },
+      { selector: 'node:selected', style: { 'border-color': C.ink1, 'border-width': 3, 'underlay-color': C.ink1, 'underlay-opacity': 0.14, 'underlay-padding': 7, 'underlay-shape': 'round-rectangle', opacity: 1 } },
+      { selector: 'edge:selected', style: { width: 3.2, opacity: 1, label: 'data(label)', 'z-index': 20 } },
+      { selector: '.hidden', style: { display: 'none' } },
+    ];
+  }
+
+  const cy = window.cytoscape({
+    container: $('#cy'),
+    elements: elements(),
+    style: stylesheet(),
+    minZoom: 0.04,
+    maxZoom: 3,
+    boxSelectionEnabled: false,
+    selectionType: 'single',
+    autoungrabify: false,
+  });
+  window.__graph = { cy, state, DATA };
+
+  // -------------------------------------------------------------------------
+  // Visibility
+  // -------------------------------------------------------------------------
+  function computeVisibility() {
+    const v = view();
+    const o = state.options;
+    // A focused (per-service) graph always shows each service's own edges, never the bundled template.
+    const bundling = o.bundle && v.nodeKinds.includes('template') && !state.focus.length;
+    const hideIdle = hideIdleFor(v);
+    const nodes = new Set();
+    const edges = new Set();
+    const where = v.where || {};
+
+    // Pipeline-only mode shows the pipeline's own nodes/edges in any view.
+    if (state.pipeline && state.pipelineOnly) {
+      const p = pipelineById.get(state.pipeline);
+      for (const id of p.nodes) {
+        const n = nodeById.get(id);
+        if (!n) continue;
+        if (n.kind === 'service' && state.hiddenServices.has(id)) continue;
+        if (state.profile === 'errors-only' && n.profile === 'feature-complete') continue;
+        nodes.add(id);
+      }
+      for (const id of p.edges) {
+        const e = edgeById.get(id);
+        if (e && nodes.has(e.source) && nodes.has(e.target)) edges.add(id);
+      }
+      return { nodes, edges };
+    }
+
+    for (const n of DATA.nodes) {
+      if (n.kind === 'install-step') {
+        if (!o.install) continue;
+      } else {
+        if (!v.nodeKinds.includes(n.kind) || !kindOn(v, n.kind)) continue;
+      }
+      if (n.kind === 'template' && !bundling) continue;
+      if (n.kind === 'service' && state.hiddenServices.has(n.id)) continue;
+      if (state.profile === 'errors-only' && n.profile === 'feature-complete') continue;
+      if (hideIdle && (n.status === 'idle' || n.status === 'legacy')) continue;
+      if (!o.conditional && n.status === 'conditional' && n.kind === 'kafka-topic') continue;
+      nodes.add(n.id);
+    }
+    for (const e of DATA.edges) {
+      if (e.type === 'install') {
+        if (!o.install) continue;
+      } else if (!(e.type in v.edgeTypes) || !edgeOn(v, e.type)) continue;
+      if (!nodes.has(e.source) || !nodes.has(e.target)) continue;
+      if (e.conditional && !o.conditional) continue;
+      if (bundling && e.viaTemplate) continue;
+      if (!bundling && e.bundled) continue;
+      const w = where[e.type];
+      if (w) {
+        if (w.target && !w.target.includes(e.target)) continue;
+        if (w.source && !w.source.includes(e.source)) continue;
+        if (w.targetCategory && !w.targetCategory.includes((nodeById.get(e.target) || {}).category)) continue;
+      }
+      edges.add(e.id);
+    }
+    // Drop nodes without any visible edge (keeps each view about its own layer).
+    const degree = new Map();
+    for (const id of edges) {
+      const e = edgeById.get(id);
+      degree.set(e.source, (degree.get(e.source) || 0) + 1);
+      degree.set(e.target, (degree.get(e.target) || 0) + 1);
+    }
+    for (const id of [...nodes]) {
+      const n = nodeById.get(id);
+      const keep = (v.id === 'services' && (n.kind === 'service' || n.kind === 'external')) || state.focus.includes(id);
+      if (!degree.get(id) && !keep) nodes.delete(id);
+    }
+    // Focus: neighbourhood of the focus nodes within the visible graph.
+    if (state.focus.length) {
+      const roots = state.focus.filter((id) => nodes.has(id));
+      const reach = bfs(roots, edges, state.depth, state.dir, null);
+      for (const id of [...nodes]) if (!reach.has(id)) nodes.delete(id);
+      for (const id of [...edges]) {
+        const e = edgeById.get(id);
+        if (!nodes.has(e.source) || !nodes.has(e.target)) edges.delete(id);
+      }
+    }
+    return { nodes, edges };
+  }
+
+  function bfs(roots, edgeIds, depth, dir, typeFilter) {
+    const out = new Map();
+    const inn = new Map();
+    const add = (m, a, b) => (m.get(a) || m.set(a, []).get(a)).push(b);
+    for (const id of edgeIds) {
+      const e = edgeById.get(id);
+      if (typeFilter && !typeFilter.has(e.type)) continue;
+      add(out, e.source, e.target);
+      add(inn, e.target, e.source);
+      if (e.bidirectional) {
+        add(out, e.target, e.source);
+        add(inn, e.source, e.target);
+      }
+    }
+    const seen = new Set(roots);
+    let frontier = roots.slice();
+    for (let d = 0; d < depth && frontier.length; d++) {
+      const next = [];
+      for (const id of frontier) {
+        const nbs = [].concat(dir !== 'in' ? out.get(id) || [] : [], dir !== 'out' ? inn.get(id) || [] : []);
+        for (const nb of nbs) {
+          if (!seen.has(nb)) {
+            seen.add(nb);
+            next.push(nb);
+          }
+        }
+      }
+      frontier = next;
+    }
+    return seen;
+  }
+
+  let current = { nodes: new Set(), edges: new Set() };
+  let currentSig = '';
+  const posCache = new Map();
+
+  function hash(str) {
+    let h = 5381;
+    for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36);
+  }
+
+  function refresh(opts) {
+    const options = opts || {};
+    const vis = computeVisibility();
+    current = vis;
+    cy.batch(() => {
+      cy.nodes().forEach((n) => {
+        n.toggleClass('hidden', !vis.nodes.has(n.id()));
+        n.toggleClass('nolabel', !state.options.labels);
+        n.toggleClass('focus-root', state.focus.includes(n.id()));
+      });
+      cy.edges().forEach((e) => {
+        e.toggleClass('hidden', !vis.edges.has(e.id()));
+        e.toggleClass('show-label', state.options.edgeLabels);
+      });
+    });
+    applyHighlight();
+    const layoutName = currentLayoutName();
+    const sig = state.view + '|' + layoutName + '|' + hash([...vis.nodes].sort().join(','));
+    if (sig !== currentSig || options.relayout) {
+      currentSig = sig;
+      runLayout(sig, layoutName, Boolean(options.relayout));
+    } else if (options.fit) {
+      fit();
+    }
+    updateCounts();
+    renderDetails();
+    restartAnimation();
+    writeHash();
+  }
+
+  function currentLayoutName() {
+    if (state.layout[state.view]) return state.layout[state.view];
+    if (state.pipeline && state.pipelineOnly) return 'dagre-tb';
+    return view().layout;
+  }
+
+  function layoutOptions(name) {
+    if ((name === 'dagre-lr' || name === 'dagre-tb') && HAS_DAGRE) {
+      return { name: 'dagre', rankDir: name === 'dagre-lr' ? 'LR' : 'TB', nodeSep: 14, rankSep: name === 'dagre-lr' ? 110 : 60, edgeSep: 6, ranker: 'network-simplex', fit: false, animate: false };
+    }
+    if (name === 'concentric') {
+      return { name: 'concentric', concentric: (n) => n.degree(), levelWidth: () => 3, minNodeSpacing: 18, fit: false, animate: false, avoidOverlap: true };
+    }
+    if (HAS_FCOSE) {
+      return { name: 'fcose', quality: 'default', randomize: true, animate: false, fit: false, nodeDimensionsIncludeLabels: true, idealEdgeLength: 90, nodeRepulsion: 12000, nodeSeparation: 80, packComponents: true, numIter: 2500, gravity: 0.35 };
+    }
+    return { name: 'cose', animate: false, fit: false, nodeRepulsion: 8000, idealEdgeLength: 90 };
+  }
+
+  let layoutRun = null;
+  function runLayout(sig, name, force) {
+    const eles = cy.elements().not('.hidden');
+    const cached = posCache.get(sig);
+    if (cached && !force) {
+      cy.batch(() => eles.nodes().forEach((n) => { const p = cached[n.id()]; if (p) n.position(p); }));
+      fit();
+      markReady();
+      return;
+    }
+    if (layoutRun) layoutRun.stop();
+    if (!eles.nodes().length) {
+      markReady();
+      return;
+    }
+    // Some views lay out on a skeleton without read-direction access edges (still drawn) so
+    // services stay on one side and stores on the other instead of forming cycles.
+    const skipReads = view().layoutSkipReadAccess && !(state.pipeline && state.pipelineOnly);
+    const layoutEles = skipReads ? eles.filter((el) => !(el.isEdge() && el.data('access') === 'r')) : eles;
+    const layout = layoutEles.layout(layoutOptions(name));
+    layoutRun = layout;
+    layout.one('layoutstop', () => {
+      if (layoutRun !== layout) return;
+      savePositions(sig);
+      fit();
+      markReady();
+    });
+    layout.run();
+  }
+  function savePositions(sig) {
+    const pos = {};
+    cy.nodes().not('.hidden').forEach((n) => { pos[n.id()] = Object.assign({}, n.position()); });
+    posCache.set(sig || currentSig, pos);
+  }
+  function fit() {
+    const hl = cy.elements('.hl').not('.hidden');
+    const target = hl.length && !(state.pipeline && state.pipelineOnly) ? hl : cy.elements().not('.hidden');
+    if (!target.length) return;
+    cy.fit(target, 36);
+    if (cy.zoom() > 1.3) {
+      cy.zoom(1.3);
+      cy.center(target);
+    }
+  }
+  function markReady() {
+    document.body.dataset.status = 'ready';
+    document.body.dataset.view = state.view;
+    document.body.dataset.visibleNodes = String(current.nodes.size);
+    document.body.dataset.visibleEdges = String(current.edges.size);
+  }
+  cy.on('dragfree', 'node', () => savePositions(currentSig));
+
+  // -------------------------------------------------------------------------
+  // Highlight: selection, trace, pipeline (context mode), search/finding focus
+  // -------------------------------------------------------------------------
+  function applyHighlight() {
+    let hlNodes = null;
+    let hlEdges = null;
+    if (state.trace && current.nodes.has(state.trace.id)) {
+      const reach = bfs([state.trace.id], current.edges, 99, state.trace.dir === 'down' ? 'out' : 'in', TRACE_TYPES);
+      hlNodes = reach;
+      hlEdges = new Set();
+      for (const id of current.edges) {
+        const e = edgeById.get(id);
+        if (!TRACE_TYPES.has(e.type) || !reach.has(e.source) || !reach.has(e.target)) continue;
+        hlEdges.add(id);
+      }
+    } else if (state.pipeline && !state.pipelineOnly) {
+      const p = pipelineById.get(state.pipeline);
+      hlNodes = new Set(p.nodes);
+      hlEdges = new Set(p.edges);
+    } else if (state.highlight) {
+      hlNodes = new Set(state.highlight);
+      hlEdges = new Set();
+      for (const id of current.edges) {
+        const e = edgeById.get(id);
+        if (hlNodes.has(e.source) && hlNodes.has(e.target)) hlEdges.add(id);
+      }
+    }
+    cy.batch(() => {
+      cy.elements().removeClass('faded hl');
+      if (hlNodes) {
+        cy.nodes().forEach((n) => n.addClass(hlNodes.has(n.id()) ? 'hl' : 'faded'));
+        cy.edges().forEach((e) => e.addClass(hlEdges.has(e.id()) ? 'hl' : 'faded'));
+      }
+    });
+    cy.elements().unselect();
+    if (state.selected) {
+      const el = cy.getElementById(state.selected.id);
+      if (el && el.length) el.select();
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Flow animation (marching ants along data edges)
+  // -------------------------------------------------------------------------
+  let animSet = cy.collection();
+  let animFrame = null;
+  let dash = 0;
+  let lastTick = 0;
+  function restartAnimation() {
+    let next;
+    if (state.options.animate) next = cy.edges('.flowable').not('.hidden');
+    else {
+      next = cy.edges('.flowable.hl').not('.hidden');
+      if (state.selected && state.selected.kind === 'node') next = next.union(cy.getElementById(state.selected.id).connectedEdges('.flowable').not('.hidden'));
+    }
+    const removed = animSet.difference(next);
+    removed.removeStyle('line-style line-dash-pattern line-dash-offset');
+    next.difference(animSet).style({ 'line-style': 'dashed', 'line-dash-pattern': [7, 5] });
+    animSet = next;
+    if (animSet.length && !animFrame) animFrame = requestAnimationFrame(tick);
+  }
+  function tick(ts) {
+    animFrame = null;
+    if (!animSet.length) return;
+    if (!document.hidden && ts - lastTick > 40) {
+      lastTick = ts;
+      dash = (dash + 1.5) % 120;
+      cy.batch(() => animSet.style('line-dash-offset', -dash));
+    }
+    animFrame = requestAnimationFrame(tick);
+  }
+
+  // -------------------------------------------------------------------------
+  // Tooltip
+  // -------------------------------------------------------------------------
+  const tip = $('#tooltip');
+  function kindLabel(n) {
+    return (DATA.nodeKinds[n.kind] || {}).label || n.kind;
+  }
+  function edgeTypeLabel(t) {
+    return (DATA.edgeTypes[t] || {}).label || t;
+  }
+  function labelOf(id) {
+    const n = nodeById.get(id);
+    return n ? n.label : id;
+  }
+  cy.on('mouseover', 'node, edge', (evt) => {
+    const el = evt.target;
+    let html;
+    if (el.isNode()) {
+      const n = nodeById.get(el.id());
+      html = '<div class="t-kind">' + esc(kindLabel(n)) + (n.status && n.status !== 'active' ? ' · ' + esc(n.status) : '') + (n.profile === 'feature-complete' ? ' · feature-complete only' : '') + '</div><div class="t-title">' + esc(n.label) + '</div>' + (n.summary ? '<div>' + esc(trunc(n.summary, 220)) + '</div>' : '');
+    } else {
+      const e = edgeById.get(el.id());
+      html = '<div class="t-kind">' + esc(edgeTypeLabel(e.type)) + (e.access ? ' · ' + esc(accessText(e.access)) : '') + (e.conditional ? ' · off by default' : '') + ' · ' + esc(e.confidence || '') + '</div><div class="t-title">' + esc(labelOf(e.source)) + ' → ' + esc(labelOf(e.target)) + '</div>' + (e.label ? '<div>' + esc(trunc(e.label, 220)) + '</div>' : '');
+    }
+    tip.innerHTML = html;
+    tip.hidden = false;
+    placeTip(evt.renderedPosition || el.renderedMidpoint && el.renderedMidpoint());
+  });
+  cy.on('mousemove', 'node, edge', (evt) => placeTip(evt.renderedPosition));
+  cy.on('mouseout', 'node, edge', () => { tip.hidden = true; });
+  cy.on('viewport', () => { tip.hidden = true; });
+  function placeTip(p) {
+    if (!p) return;
+    const wrap = $('#canvas-wrap').getBoundingClientRect();
+    const w = tip.offsetWidth;
+    const h = tip.offsetHeight;
+    let x = p.x + 14;
+    let y = p.y + 14;
+    if (x + w > wrap.width - 8) x = Math.max(8, p.x - w - 14);
+    if (y + h > wrap.height - 8) y = Math.max(8, p.y - h - 14);
+    tip.style.left = x + 'px';
+    tip.style.top = y + 'px';
+  }
+  function trunc(s, n) {
+    return s.length > n ? s.slice(0, n - 1) + '…' : s;
+  }
+  function accessText(a) {
+    return a === 'r' ? 'reads' : a === 'w' ? 'writes' : a === 'rw' ? 'reads & writes' : a;
+  }
+
+  // -------------------------------------------------------------------------
+  // Selection & interaction
+  // -------------------------------------------------------------------------
+  cy.on('tap', 'node', (evt) => select({ kind: 'node', id: evt.target.id() }));
+  cy.on('tap', 'edge', (evt) => select({ kind: 'edge', id: evt.target.id() }));
+  cy.on('tap', (evt) => {
+    if (evt.target === cy) {
+      state.selected = null;
+      state.trace = null;
+      state.highlight = null;
+      refresh();
+    }
+  });
+  cy.on('dbltap', 'node', (evt) => {
+    const id = evt.target.id();
+    if (!state.focus.includes(id)) state.focus.push(id);
+    renderFocus();
+    refresh();
+  });
+  function select(sel) {
+    state.selected = sel;
+    state.dtab = 'details';
+    openDetails();
+    applyHighlight();
+    renderDetails();
+    restartAnimation();
+    writeHash();
+  }
+  function bestViewFor(id) {
+    const n = nodeById.get(id);
+    if (!n) return state.view;
+    if (current.nodes.has(id)) return state.view;
+    if (n.kind === 'service') return 'services';
+    return KIND_VIEW[n.kind] || 'everything';
+  }
+  function goTo(id) {
+    if (!nodeById.has(id)) return;
+    const target = bestViewFor(id);
+    const n = nodeById.get(id);
+    if (state.pipeline && state.pipelineOnly && !pipelineById.get(state.pipeline).nodes.includes(id)) state.pipeline = '';
+    if (n.kind === 'service' && state.hiddenServices.has(id)) state.hiddenServices.delete(id);
+    if (state.profile === 'errors-only' && n.profile === 'feature-complete') state.profile = 'feature-complete';
+    if ((n.status === 'idle' || n.status === 'legacy') && hideIdleFor(viewById.get(target))) state.hideIdle[target] = false;
+    if (state.focus.length && !computeVisibilityFor(target).nodes.has(id)) state.focus = [];
+    if (target !== state.view) setView(target, true);
+    state.selected = { kind: 'node', id };
+    syncControls();
+    refresh();
+    const el = cy.getElementById(id);
+    if (el && el.length && !el.hasClass('hidden')) {
+      cy.animate({ center: { eles: el }, zoom: Math.max(cy.zoom(), 0.9) }, { duration: 300 });
+    }
+  }
+  function computeVisibilityFor(viewId) {
+    const prev = state.view;
+    state.view = viewId;
+    const v = computeVisibility();
+    state.view = prev;
+    return v;
+  }
+
+  // -------------------------------------------------------------------------
+  // Details panel
+  // -------------------------------------------------------------------------
+  const detailsBody = $('#details-body');
+  function openDetails() {
+    $('#app').classList.add('details-open');
+  }
+  function renderDetails() {
+    $$('.details-tabs [data-dtab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.dtab === state.dtab)));
+    if (state.dtab === 'findings') return renderFindings();
+    if (state.dtab === 'legend') return renderLegend();
+    if (state.selected && state.selected.kind === 'node' && nodeById.has(state.selected.id)) return renderNode(nodeById.get(state.selected.id));
+    if (state.selected && state.selected.kind === 'edge' && edgeById.has(state.selected.id)) return renderEdge(edgeById.get(state.selected.id));
+    renderOverview();
+  }
+
+  function famChip(f) {
+    return '<span class="swatch" style="width:10px;height:10px;border-radius:2px;background:' + (C.fam[f] || C.ink3) + '"></span>';
+  }
+  function nodeLink(id) {
+    const n = nodeById.get(id);
+    if (!n) return esc(id);
+    return '<button type="button" class="linkish" data-goto="' + esc(id) + '">' + esc(n.label) + '</button>';
+  }
+  function evidenceList(list) {
+    if (!list || !list.length) return '<div class="hint">Derived from other edges (no direct evidence).</div>';
+    return '<ul class="evidence">' + list.map((raw) => {
+      const ev = DATA.evidence[raw] || { display: raw };
+      return '<li>' + (ev.url ? '<a href="' + esc(ev.url) + '" target="_blank" rel="noopener">' + esc(ev.display) + '</a>' : esc(ev.display)) + '</li>';
+    }).join('') + '</ul>';
+  }
+  function fmtVal(v) {
+    if (v == null || v === '') return null;
+    if (Array.isArray(v)) {
+      if (!v.length) return null;
+      return '<ul>' + v.map((x) => '<li>' + (typeof x === 'object' ? esc(JSON.stringify(x)) : esc(x)) + '</li>').join('') + '</ul>';
+    }
+    if (typeof v === 'object') {
+      const keys = Object.keys(v);
+      if (!keys.length) return null;
+      return '<ul>' + keys.map((k) => '<li><span class="mono">' + esc(k) + '</span>: ' + esc(typeof v[k] === 'object' ? JSON.stringify(v[k]) : v[k]) + '</li>').join('') + '</ul>';
+    }
+    if (typeof v === 'boolean') return v ? 'yes' : 'no';
+    return esc(v);
+  }
+  function kvTable(obj) {
+    const rows = Object.entries(obj || {}).map(([k, v]) => [k, fmtVal(v)]).filter(([, v]) => v != null);
+    if (!rows.length) return '';
+    return '<dl class="kv">' + rows.map(([k, v]) => '<dt>' + esc(humanize(k)) + '</dt><dd>' + v + '</dd>').join('') + '</dl>';
+  }
+  function humanize(k) {
+    return k.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]/g, ' ').replace(/^./, (c) => c.toUpperCase());
+  }
+
+  const SECTION_ORDER = [
+    ['Compose dependencies', ['depends_on']],
+    ['Runtime calls', ['http', 'grpc', 'smtp', 'pg', 'memcached']],
+    ['Tasks', ['task-delivery']],
+    ['Kafka', ['kafka-produce', 'kafka-feed', 'kafka-sync', 'kafka-follow', 'kafka-subscribe', 'kafka-member']],
+    ['ClickHouse', ['ch-write', 'ch-mutate', 'ch-read', 'ch-mv', 'ch-view', 'ch-contains']],
+    ['Redis', ['redis-access', 'redis-contains']],
+    ['Postgres', ['pg-access', 'pg-contains', 'pg-hosts']],
+    ['S3 (SeaweedFS)', ['s3-access', 'hosted-on', 'part-of']],
+    ['Volumes & files', ['mount', 'filestore']],
+    ['Compose templates', ['inherits']],
+    ['Install / operator scripts', ['install']],
+  ];
+  function connectionSections(id, isService) {
+    const all = incident.get(id) || [];
+    const out = [];
+    for (const [title, types] of SECTION_ORDER) {
+      const items = all.filter((e) => types.includes(e.type)).filter((e) => {
+        if (!isService) return e.type !== 'kafka-feed';
+        // Service cards show consumption via the topic shortcut, not group plumbing.
+        return !(e.type === 'kafka-member' || e.type === 'kafka-subscribe');
+      });
+      if (!items.length) continue;
+      out.push({ title, items });
+    }
+    return out;
+  }
+  function renderConnections(id, isService) {
+    const secs = connectionSections(id, isService);
+    if (!secs.length) return '<div class="hint">No connections.</div>';
+    return secs.map((s) => {
+      const lis = s.items
+        .sort((a, b) => (a.type + labelOf(a.source === id ? a.target : a.source)).localeCompare(b.type + labelOf(b.source === id ? b.target : b.source)))
+        .map((e) => {
+          const outgoing = e.source === id;
+          const other = outgoing ? e.target : e.source;
+          const arrow = e.bidirectional ? '⇄' : outgoing ? '→' : '←';
+          const off = current.edges.has(e.id) ? '' : ' off';
+          const extra = [edgeTypeLabel(e.type), e.access ? accessText(e.access) : '', e.conditional ? 'off by default' : '', e.confidence === 'inferred' ? 'inferred' : ''].filter(Boolean).join(' · ');
+          return '<li class="' + off + '"><span class="dir" title="' + (outgoing ? 'outgoing' : 'incoming') + '">' + arrow + '</span><span>' + nodeLink(other) + ' <button type="button" class="linkish muted" data-edge="' + esc(e.id) + '" title="Edge details">·details</button><span class="sub">' + esc(extra) + (e.label ? ' — ' + esc(trunc(e.label, 160)) : '') + '</span></span></li>';
+        }).join('');
+      return '<div class="section-h">' + esc(s.title) + ' <span class="muted">' + s.items.length + '</span></div><ul class="conn">' + lis + '</ul>';
+    }).join('');
+  }
+
+  function renderNode(n) {
+    const fam = famById.get(n.family);
+    const cat = n.category ? catById.get(n.category) : null;
+    const meta = [kindLabel(n), fam ? fam.label : '', cat && n.kind === 'service' ? cat.label : '', n.role || ''].filter(Boolean);
+    const status = n.status && n.status !== 'active' ? '<span class="status-pill">' + esc(n.status) + '</span> ' : '';
+    const prof = n.profile === 'feature-complete' ? '<span class="badge" title="Only runs with COMPOSE_PROFILES=feature-complete">feature-complete only</span> ' : n.kind === 'service' ? '<span class="badge" title="Runs in errors-only and feature-complete">all profiles</span> ' : '';
+    const hiddenNote = current.nodes.has(n.id) ? '' : '<div class="hint">Not visible in this view with the current filters.</div>';
+    const isSvc = n.kind === 'service';
+    let html = '<div class="d-head">' + famChip(n.family) + '<div><h2>' + esc(n.label) + '</h2><div class="d-kind">' + esc(meta.join(' · ')) + '</div></div></div>';
+    html += '<div style="margin-top:6px">' + status + prof + (n.shared ? '<span class="badge">shared consumer group</span>' : '') + '</div>' + hiddenNote;
+    if (n.summary) html += '<p class="d-summary">' + esc(n.summary) + '</p>';
+    html += '<div class="d-actions">' +
+      '<button type="button" data-act="focus">Focus</button>' +
+      '<button type="button" data-act="trace-down" title="Highlight everything this node\'s data flows into (data edges only, current view)">Trace downstream</button>' +
+      '<button type="button" data-act="trace-up" title="Highlight everything that flows into this node">Trace upstream</button>' +
+      (current.nodes.has(n.id) ? '' : '<button type="button" data-act="show">Show in graph</button>') +
+      '</div>';
+    html += kvTable(n.attrs);
+    html += '<div class="section-h">' + (isSvc ? 'Service card — everything it touches' : 'Connections') + '</div>';
+    html += renderConnections(n.id, isSvc);
+    html += '<div class="section-h">Evidence</div>' + evidenceList(n.evidence);
+    detailsBody.innerHTML = html;
+  }
+
+  function renderEdge(e) {
+    const t = DATA.edgeTypes[e.type] || {};
+    let html = '<div class="d-head">' + famChip(e.family) + '<div><h2>' + esc(t.label || e.type) + '</h2><div class="d-kind">' + esc(t.semantics === 'request' ? 'Request direction (caller → callee)' : t.semantics === 'meta' ? 'Structure' : 'Data-flow direction') + '</div></div></div>';
+    html += '<p class="d-summary">' + nodeLink(e.source) + ' ' + (e.bidirectional ? '⇄' : '→') + ' ' + nodeLink(e.target) + '</p>';
+    const attrs = {
+      detail: e.label,
+      access: e.access ? accessText(e.access) : null,
+      condition: e.condition || (e.conditional ? 'off by default' : null),
+      dependsOnCondition: e.type === 'depends_on' ? e.condition : null,
+      restartsWithDependency: e.restart ? 'yes' : null,
+      viaTemplate: e.viaTemplate ? 'yes (same as the x-* defaults)' : null,
+      confidence: e.confidence,
+      rationale: e.rationale,
+      items: e.items,
+    };
+    html += kvTable(attrs);
+    html += '<div class="section-h">Evidence</div>' + evidenceList(e.evidence);
+    detailsBody.innerHTML = html;
+  }
+
+  function renderOverview() {
+    const v = view();
+    const m = DATA.meta;
+    let html = '<h2 style="margin:0 0 6px;font-size:16px">' + esc(v.label) + '</h2><p class="d-summary">' + esc(v.summary) + '</p>';
+    html += '<div class="hint">Click a node or edge for details and evidence. Double-click a node to focus on it. Drag nodes to rearrange; positions are kept per view.</div>';
+    if (state.pipeline) {
+      const p = pipelineById.get(state.pipeline);
+      html += '<div class="section-h">Pipeline: ' + esc(p.label) + '</div><p>' + esc(p.summary) + '</p>';
+    }
+    html += '<div class="section-h">Deployment</div>' + kvTable({
+      imageTag: m.imageTag,
+      selfHostedCheckout: m.selfHosted && (m.selfHosted.describe || m.selfHosted.sha),
+      services: m.counts.services + ' (' + m.counts.servicesErrorsOnly + ' in errors-only)',
+      kafkaTopics: m.counts.topics,
+      consumerGroups: m.counts.consumerGroups,
+      graph: m.counts.nodes + ' nodes · ' + m.counts.edges + ' edges',
+      generated: m.generatedAt,
+    });
+    const top = DATA.findings.filter((f) => f.severity === 'warning');
+    if (top.length) {
+      html += '<div class="section-h">Findings needing attention</div>' + top.map((f) => '<div><button type="button" class="linkish" data-finding="' + esc(f.id) + '">' + esc(f.title) + '</button></div>').join('');
+    }
+    detailsBody.innerHTML = html;
+  }
+
+  function renderFindings() {
+    const sevLabel = { warning: 'Warning', notice: 'Notice', info: 'Info' };
+    detailsBody.innerHTML = '<p class="hint" style="margin-top:0">Observations from comparing this repository with the upstream code at ' + esc(DATA.meta.imageTag) + '. Each one links its evidence.</p>' + DATA.findings.map((f) => '<div class="finding"><span class="sev ' + esc(f.severity) + '"><i></i>' + esc(sevLabel[f.severity] || f.severity) + '</span><h3>' + esc(f.title) + '</h3><p>' + esc(f.detail) + '</p><div class="chips">' + f.nodes.map((id) => '<span class="chip"><span>' + nodeLink(id) + '</span></span>').join('') + '</div><div class="d-actions"><button type="button" data-finding="' + esc(f.id) + '">Show in graph</button></div><details><summary class="hint">Evidence</summary>' + evidenceList(f.evidence) + '</details></div>').join('');
+  }
+
+  function shapeSvg(shape, stroke, fill, dashed) {
+    const P = {
+      'round-rectangle': '<rect x="1" y="1" width="22" height="12" rx="4"/>',
+      rectangle: '<rect x="1" y="1" width="22" height="12"/>',
+      ellipse: '<ellipse cx="12" cy="7" rx="11" ry="6"/>',
+      tag: '<polygon points="1,1 17,1 23,7 17,13 1,13"/>',
+      'round-hexagon': '<polygon points="5,1 19,1 23,7 19,13 5,13 1,7"/>',
+      barrel: '<path d="M2,2 Q12,-0.5 22,2 L22,12 Q12,14.5 2,12 Z"/>',
+      'cut-rectangle': '<polygon points="4,1 20,1 23,4 23,10 20,13 4,13 1,10 1,4"/>',
+      'bottom-round-rectangle': '<path d="M1,1 H23 V9 Q23,13 19,13 H5 Q1,13 1,9 Z"/>',
+      'concave-hexagon': '<polygon points="1,1 23,1 19,7 23,13 1,13 5,7"/>',
+      'round-octagon': '<polygon points="6,1 18,1 23,4 23,10 18,13 6,13 1,10 1,4"/>',
+      octagon: '<polygon points="6,1 18,1 23,4 23,10 18,13 6,13 1,10 1,4"/>',
+      'round-heptagon': '<polygon points="12,1 21,3.5 23,9 18,13 6,13 1,9 3,3.5"/>',
+      rhomboid: '<polygon points="6,1 23,1 18,13 1,13"/>',
+    };
+    return '<svg class="swatch" width="24" height="14" viewBox="0 0 24 14" aria-hidden="true"><g fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.5"' + (dashed ? ' stroke-dasharray="3 2"' : '') + '>' + (P[shape] || P['round-rectangle']) + '</g></svg>';
+  }
+  function edgeSvg(type, family) {
+    const t = DATA.edgeTypes[type] || {};
+    const color = family === 'neutral' ? C.ink3 : C.fam[family] || C.ink3;
+    let dash = '';
+    if (type === 'depends_on' || type === 'kafka-sync' || type === 'kafka-follow') dash = ' stroke-dasharray="5 3"';
+    if (t.semantics === 'meta' || type === 'install') dash = ' stroke-dasharray="1.5 2.5"';
+    const head = t.semantics === 'meta' ? '' : t.semantics === 'request' ? '<polygon points="22,3 28,6 22,9" fill="none" stroke="' + color + '" stroke-width="1.2"/>' : '<polygon points="22,3 28,6 22,9" fill="' + color + '"/>';
+    return '<svg class="swatch" width="30" height="12" viewBox="0 0 30 12" aria-hidden="true"><line x1="1" y1="6" x2="23" y2="6" stroke="' + color + '" stroke-width="' + (type === 'ch-mutate' ? 3 : 1.6) + '"' + dash + '/>' + head + '</svg>';
+  }
+  const TYPE_FAMILY = {};
+  for (const e of DATA.edges) if (!(e.type in TYPE_FAMILY)) TYPE_FAMILY[e.type] = e.family;
+
+  function renderLegend() {
+    let html = '<div class="section-h" style="margin-top:0">Colour = system (same in every view)</div><div class="legend-grid">' + DATA.families.map((f) => famChip(f.id) + '<span>' + esc(f.label) + '</span>').join('') + '</div>';
+    html += '<div class="section-h">Shape = node kind</div><div class="legend-grid">' + Object.entries(DATA.nodeKinds).map(([k, v]) => shapeSvg(v.shape, C.ink2, C.surface, ['template', 'external', 'install-step', 'bind-mount'].includes(k)) + '<span>' + esc(v.label) + '</span>').join('') + '</div>';
+    html += '<div class="section-h">Edges</div><div class="legend-grid">' + Object.keys(DATA.edgeTypes).filter((t) => TYPE_FAMILY[t]).map((t) => edgeSvg(t, TYPE_FAMILY[t]) + '<span>' + esc(edgeTypeLabel(t)) + '</span>').join('') + '</div>';
+    html += '<div class="section-h">Reading direction</div><ul class="evidence" style="word-break:normal">' +
+      '<li><b>Filled arrow</b> — data moves this way (producer → topic → group → container, writer → table → reader).</li>' +
+      '<li><b>Hollow arrow</b> — request / dependency (caller → callee, dependent → dependency).</li>' +
+      '<li><b>Arrows at both ends</b> — the container reads and writes that store.</li>' +
+      '<li><b>Dashed node border</b> — idle, legacy or conditional; <b>double border</b> — dead-letter topic; <b>thick border</b> — shared consumer group.</li>' +
+      '<li><b>Faint dashed edge</b> — off by default (needs an option/feature); <b>faint edge</b> — inferred (see rationale).</li>' +
+      '<li><b>depends_on</b>: dashed = waits until healthy, dotted = waits until started.</li>' +
+      '</ul>';
+    html += '<p class="hint">Colours follow a colour-vision-safe categorical order; every node also has a shape and a text label, so colour is never the only cue.</p>';
+    detailsBody.innerHTML = html;
+  }
+
+  detailsBody.addEventListener('click', (ev) => {
+    const g = ev.target.closest('[data-goto]');
+    if (g) return goTo(g.dataset.goto);
+    const ed = ev.target.closest('[data-edge]');
+    if (ed) {
+      const e = edgeById.get(ed.dataset.edge);
+      if (e && !current.edges.has(e.id)) {
+        const target = bestViewFor(e.source) !== state.view ? bestViewFor(e.source) : state.view;
+        if (target !== state.view) setView(target, true);
+      }
+      select({ kind: 'edge', id: ed.dataset.edge });
+      return;
+    }
+    const f = ev.target.closest('[data-finding]');
+    if (f) return showFinding(f.dataset.finding);
+    const a = ev.target.closest('[data-act]');
+    if (a && state.selected && state.selected.kind === 'node') {
+      const id = state.selected.id;
+      if (a.dataset.act === 'focus') {
+        if (!state.focus.includes(id)) state.focus.push(id);
+        if (!current.nodes.has(id)) setView(bestViewFor(id), true);
+        renderFocus();
+        refresh();
+      } else if (a.dataset.act === 'trace-down' || a.dataset.act === 'trace-up') {
+        state.trace = { id, dir: a.dataset.act === 'trace-down' ? 'down' : 'up' };
+        state.highlight = null;
+        refresh({ fit: true });
+      } else if (a.dataset.act === 'show') {
+        goTo(id);
+      }
+    }
+  });
+  function showFinding(fid) {
+    const f = DATA.findings.find((x) => x.id === fid);
+    if (!f) return;
+    state.pipeline = '';
+    state.trace = null;
+    state.focus = f.nodes.slice();
+    state.depth = 1;
+    state.dir = 'both';
+    state.highlight = f.nodes.slice();
+    setView('everything', true);
+    syncControls();
+    renderFocus();
+    refresh({ fit: true });
+  }
+
+  // -------------------------------------------------------------------------
+  // Sidebar controls
+  // -------------------------------------------------------------------------
+  function setView(id, silent) {
+    if (!viewById.has(id)) return;
+    state.view = id;
+    if (!silent) {
+      state.selected = state.selected && state.selected.kind === 'node' && computeVisibility().nodes.has(state.selected.id) ? state.selected : null;
+      state.trace = null;
+      state.highlight = null;
+    }
+    $$('#tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === id)));
+    renderLayerToggles();
+    renderKindToggles();
+    syncControls();
+  }
+  function renderTabs() {
+    $('#tabs').innerHTML = DATA.views.map((v) => '<button type="button" role="tab" data-view="' + esc(v.id) + '" aria-selected="' + (v.id === state.view) + '" title="' + esc(v.summary) + '">' + esc(v.label) + '</button>').join('');
+    $('#tabs').addEventListener('click', (ev) => {
+      const b = ev.target.closest('[data-view]');
+      if (!b) return;
+      if (state.pipeline && state.pipelineOnly) state.pipeline = '';
+      setView(b.dataset.view);
+      syncControls();
+      refresh();
+    });
+  }
+  function renderLayerToggles() {
+    const v = view();
+    const groups = {};
+    for (const t of Object.keys(v.edgeTypes)) {
+      const g = (DATA.edgeTypes[t] || {}).group || 'Other';
+      (groups[g] || (groups[g] = [])).push(t);
+    }
+    $('#edge-toggles').innerHTML = Object.entries(groups).map(([g, types]) => '<div><div class="hint">' + esc(g) + '</div>' + types.map((t) => {
+      const count = DATA.edges.filter((e) => e.type === t).length;
+      return '<label class="check"><input type="checkbox" data-etype="' + esc(t) + '"' + (edgeOn(v, t) ? ' checked' : '') + '>' + edgeSvg(t, TYPE_FAMILY[t] || 'neutral') + '<span class="lbl">' + esc(edgeTypeLabel(t)) + '</span><span class="count">' + count + '</span></label>';
+    }).join('') + '</div>').join('');
+  }
+  $('#edge-toggles').addEventListener('change', (ev) => {
+    const t = ev.target.dataset.etype;
+    if (!t) return;
+    (state.edgeToggles[state.view] || (state.edgeToggles[state.view] = {}))[t] = ev.target.checked;
+    refresh();
+  });
+  function renderKindToggles() {
+    const v = view();
+    $('#kind-toggles').innerHTML = v.nodeKinds.filter((k) => DATA.nodes.some((n) => n.kind === k)).map((k) => {
+      const sample = DATA.nodes.find((n) => n.kind === k);
+      const count = DATA.nodes.filter((n) => n.kind === k).length;
+      return '<label class="check"><input type="checkbox" data-kind="' + esc(k) + '"' + (kindOn(v, k) ? ' checked' : '') + '>' + shapeSvg(DATA.nodeKinds[k].shape, C.fam[sample.family] || C.ink3, C.tint[sample.family] || C.surface, false) + '<span class="lbl">' + esc(DATA.nodeKinds[k].label) + '</span><span class="count">' + count + '</span></label>';
+    }).join('');
+  }
+  $('#kind-toggles').addEventListener('change', (ev) => {
+    const k = ev.target.dataset.kind;
+    if (!k) return;
+    (state.kindToggles[state.view] || (state.kindToggles[state.view] = {}))[k] = ev.target.checked;
+    refresh();
+  });
+
+  function renderServiceGroups() {
+    const byCat = new Map();
+    for (const s of services) (byCat.get(s.category) || byCat.set(s.category, []).get(s.category)).push(s);
+    $('#svc-groups').innerHTML = DATA.categories.filter((c) => byCat.has(c.id)).map((c) => {
+      const list = byCat.get(c.id).sort((a, b) => a.label.localeCompare(b.label));
+      return '<details class="group" data-cat="' + esc(c.id) + '"><summary><span class="chev">▸</span><input type="checkbox" data-catcheck="' + esc(c.id) + '" aria-label="Toggle ' + esc(c.label) + '"><span class="lbl" title="' + esc(c.description) + '">' + esc(c.label) + '</span><span class="count">' + list.length + '</span></summary><div class="svc-list">' + list.map((s) => '<label class="check" data-svc-row="' + esc(s.label) + '"><input type="checkbox" data-svc="' + esc(s.id) + '">' + famChip(s.family) + '<span class="lbl">' + esc(s.label) + '</span>' + (s.profile === 'feature-complete' ? '<span class="count" title="feature-complete only">fc</span>' : '') + '</label>').join('') + '</div></details>';
+    }).join('');
+    syncServiceChecks();
+  }
+  function syncServiceChecks() {
+    $$('[data-svc]').forEach((i) => { i.checked = !state.hiddenServices.has(i.dataset.svc); });
+    $$('[data-catcheck]').forEach((i) => {
+      const ids = services.filter((s) => s.category === i.dataset.catcheck).map((s) => s.id);
+      const shown = ids.filter((id) => !state.hiddenServices.has(id)).length;
+      i.checked = shown === ids.length;
+      i.indeterminate = shown > 0 && shown < ids.length;
+    });
+    $('#svc-count').textContent = '(' + (services.length - state.hiddenServices.size) + '/' + services.length + ' shown)';
+  }
+  $('#svc-groups').addEventListener('change', (ev) => {
+    const t = ev.target;
+    if (t.dataset.svc) {
+      if (t.checked) state.hiddenServices.delete(t.dataset.svc);
+      else state.hiddenServices.add(t.dataset.svc);
+    } else if (t.dataset.catcheck) {
+      for (const s of services.filter((x) => x.category === t.dataset.catcheck)) {
+        if (t.checked) state.hiddenServices.delete(s.id);
+        else state.hiddenServices.add(s.id);
+      }
+    } else return;
+    syncServiceChecks();
+    refresh();
+  });
+  $('#svc-groups').addEventListener('click', (ev) => {
+    if (ev.target.matches('summary input')) ev.stopPropagation();
+  });
+  $('#svc-all').addEventListener('click', () => { state.hiddenServices.clear(); syncServiceChecks(); refresh(); });
+  $('#svc-none').addEventListener('click', () => { for (const s of services) state.hiddenServices.add(s.id); syncServiceChecks(); refresh(); });
+  $('#svc-filter').addEventListener('input', (ev) => {
+    const q = ev.target.value.trim().toLowerCase();
+    $$('[data-svc-row]').forEach((r) => { r.hidden = Boolean(q) && !r.dataset.svcRow.toLowerCase().includes(q); });
+    $$('details.group').forEach((d) => { if (q) d.open = true; });
+  });
+
+  // Focus controls
+  function renderFocus() {
+    $('#focus-chips').innerHTML = state.focus.length
+      ? state.focus.map((id) => '<span class="chip"><span>' + esc(labelOf(id)) + '</span><button type="button" data-unfocus="' + esc(id) + '" aria-label="Remove ' + esc(labelOf(id)) + ' from focus">✕</button></span>').join('') + (state.focus.length > 1 ? '<button type="button" class="linkish" data-unfocus="*">clear all</button>' : '')
+      : '<span class="hint">No focus — the whole view is shown.</span>';
+    $('#focus-depth').value = String(state.depth);
+    $('#focus-dir').value = state.dir;
+  }
+  function renderFocusOptions() {
+    const opts = ['<option value="">Choose a node…</option>'];
+    const byKind = {};
+    for (const n of DATA.nodes) {
+      if (n.kind === 'install-step') continue;
+      (byKind[n.kind] || (byKind[n.kind] = [])).push(n);
+    }
+    for (const [k, list] of Object.entries(byKind)) {
+      opts.push('<optgroup label="' + esc(DATA.nodeKinds[k].label) + '">' + list.sort((a, b) => a.label.localeCompare(b.label)).map((n) => '<option value="' + esc(n.id) + '">' + esc(n.label) + '</option>').join('') + '</optgroup>');
+    }
+    $('#focus-add').innerHTML = opts.join('');
+  }
+  $('#focus-add').addEventListener('change', (ev) => {
+    const id = ev.target.value;
+    ev.target.value = '';
+    if (!id) return;
+    if (!state.focus.includes(id)) state.focus.push(id);
+    const target = bestViewFor(id);
+    if (!computeVisibilityFor(state.view).nodes.has(id) && target !== state.view) setView(target, true);
+    state.pipeline = '';
+    syncControls();
+    renderFocus();
+    refresh();
+  });
+  $('#focus-chips').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-unfocus]');
+    if (!b) return;
+    state.focus = b.dataset.unfocus === '*' ? [] : state.focus.filter((x) => x !== b.dataset.unfocus);
+    if (!state.focus.length) state.highlight = null;
+    renderFocus();
+    refresh();
+  });
+  $('#focus-depth').addEventListener('change', (ev) => { state.depth = Number(ev.target.value); refresh(); });
+  $('#focus-dir').addEventListener('change', (ev) => { state.dir = ev.target.value; refresh(); });
+
+  // Pipelines
+  function renderPipelines() {
+    $('#pipeline').innerHTML = '<option value="">None</option>' + DATA.pipelines.map((p) => '<option value="' + esc(p.id) + '">' + esc(p.label) + '</option>').join('');
+  }
+  $('#pipeline').addEventListener('change', (ev) => {
+    state.pipeline = ev.target.value;
+    state.trace = null;
+    state.highlight = null;
+    if (state.pipeline && !state.pipelineOnly) setView('everything', true);
+    syncControls();
+    refresh({ fit: true });
+  });
+  $('#pipeline-only').addEventListener('change', (ev) => {
+    state.pipelineOnly = ev.target.checked;
+    if (state.pipeline && !state.pipelineOnly) setView('everything', true);
+    syncControls();
+    refresh({ fit: true });
+  });
+
+  // Options
+  const OPT = { 'opt-bundle': 'bundle', 'opt-conditional': 'conditional', 'opt-install': 'install', 'opt-labels': 'labels', 'opt-edge-labels': 'edgeLabels', 'opt-animate': 'animate' };
+  for (const [id, key] of Object.entries(OPT)) {
+    $('#' + id).addEventListener('change', (ev) => {
+      state.options[key] = ev.target.checked;
+      refresh();
+    });
+  }
+  $('#opt-idle').addEventListener('change', (ev) => {
+    state.hideIdle[state.view] = ev.target.checked;
+    refresh();
+  });
+  $$('[data-profile]').forEach((b) => b.addEventListener('click', () => {
+    state.profile = b.dataset.profile;
+    syncControls();
+    refresh();
+  }));
+
+  function syncControls() {
+    const v = view();
+    $$('[data-profile]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.profile === state.profile)));
+    $('#profile-hint').textContent = state.profile === 'errors-only'
+      ? 'errors-only: ' + DATA.meta.counts.servicesErrorsOnly + ' services; feature-complete-only services and the data they own are hidden.'
+      : 'feature-complete: all ' + DATA.meta.counts.services + ' services (the .env default).';
+    $('#opt-idle').checked = hideIdleFor(v);
+    for (const [id, key] of Object.entries(OPT)) $('#' + id).checked = Boolean(state.options[key]);
+    $('#pipeline').value = state.pipeline;
+    $('#pipeline-only').checked = state.pipelineOnly;
+    const p = state.pipeline ? pipelineById.get(state.pipeline) : null;
+    $('#pipeline-summary').textContent = p ? p.summary : 'Highlights an end-to-end path (e.g. errors, spans, profiles).';
+    $('#layout-select').value = currentLayoutName();
+    $('#view-summary').textContent = v.summary;
+    renderFocus();
+  }
+
+  function updateCounts() {
+    const idleHidden = hideIdleFor(view()) ? DATA.nodes.filter((n) => view().nodeKinds.includes(n.kind) && (n.status === 'idle' || n.status === 'legacy')).length : 0;
+    $('#counts').textContent = current.nodes.size + ' nodes · ' + current.edges.size + ' edges' + (idleHidden ? ' · ' + idleHidden + ' idle hidden' : '') + (state.focus.length ? ' · focus' : '') + (state.pipeline ? ' · pipeline' : '');
+  }
+
+  // -------------------------------------------------------------------------
+  // Toolbar, search, theme, keyboard
+  // -------------------------------------------------------------------------
+  $('#layout-select').addEventListener('change', (ev) => {
+    state.layout[state.view] = ev.target.value;
+    refresh({ relayout: true });
+  });
+  $('#relayout').addEventListener('click', () => refresh({ relayout: true }));
+  $('#fit').addEventListener('click', fit);
+  $('#reset').addEventListener('click', () => {
+    delete state.edgeToggles[state.view];
+    delete state.kindToggles[state.view];
+    delete state.hideIdle[state.view];
+    delete state.layout[state.view];
+    state.focus = [];
+    state.pipeline = '';
+    state.selected = null;
+    state.trace = null;
+    state.highlight = null;
+    state.hiddenServices.clear();
+    state.profile = 'feature-complete';
+    renderLayerToggles();
+    renderKindToggles();
+    syncServiceChecks();
+    syncControls();
+    refresh({ relayout: true });
+  });
+  $('#png-btn').addEventListener('click', () => {
+    const blob = cy.png({ output: 'blob', full: true, scale: 2, bg: C.surface });
+    download(blob, 'sentry-self-hosted-' + state.view + '.png');
+  });
+  $('#json-btn').addEventListener('click', () => {
+    const sub = { meta: DATA.meta, view: state.view, nodes: DATA.nodes.filter((n) => current.nodes.has(n.id)), edges: DATA.edges.filter((e) => current.edges.has(e.id)) };
+    download(new Blob([JSON.stringify(sub, null, 2)], { type: 'application/json' }), 'sentry-self-hosted-' + state.view + '.json');
+  });
+  function download(blob, name) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  $$('.details-toggle').forEach((b) => b.addEventListener('click', () => $('#app').classList.toggle('details-open')));
+  $('#toggle-sidebar').addEventListener('click', () => {
+    const open = $('#app').classList.toggle('sidebar-open');
+    $('#toggle-sidebar').setAttribute('aria-expanded', String(open));
+  });
+  $$('.details-tabs [data-dtab]').forEach((b) => b.addEventListener('click', () => {
+    state.dtab = b.dataset.dtab;
+    renderDetails();
+    writeHash();
+  }));
+
+  // Table view
+  function renderTable() {
+    const q = $('#table-filter').value.trim().toLowerCase();
+    const rows = [];
+    for (const id of current.edges) {
+      const e = edgeById.get(id);
+      const from = labelOf(e.source);
+      const to = labelOf(e.target);
+      const rel = edgeTypeLabel(e.type) + (e.access ? ' (' + accessText(e.access) + ')' : '');
+      const text = (from + ' ' + rel + ' ' + to + ' ' + (e.label || '')).toLowerCase();
+      if (q && !text.includes(q)) continue;
+      const ev = (e.evidence || []).map((raw) => DATA.evidence[raw]).filter(Boolean)[0];
+      rows.push('<tr><td>' + esc(from) + '</td><td>' + esc(rel) + '</td><td>' + esc(to) + '</td><td>' + esc(e.label || '') + '</td><td>' + (ev ? (ev.url ? '<a href="' + esc(ev.url) + '" target="_blank" rel="noopener">' + esc(ev.display) + '</a>' : esc(ev.display)) : '<span class="muted">derived</span>') + '</td></tr>');
+    }
+    $('#table-body').innerHTML = rows.join('');
+    $('#table-count').textContent = rows.length + ' rows';
+  }
+  $('#table-btn').addEventListener('click', () => { $('#table-overlay').hidden = false; renderTable(); $('#table-filter').focus(); });
+  $('#table-close').addEventListener('click', () => { $('#table-overlay').hidden = true; });
+  $('#table-filter').addEventListener('input', renderTable);
+
+  // Search
+  const search = $('#search');
+  const results = $('#search-results');
+  let resultIds = [];
+  search.addEventListener('input', () => {
+    const q = search.value.trim().toLowerCase();
+    if (!q) {
+      results.hidden = true;
+      return;
+    }
+    const scored = [];
+    for (const n of DATA.nodes) {
+      const l = n.label.toLowerCase();
+      const i = l.indexOf(q);
+      const j = n.id.toLowerCase().indexOf(q);
+      if (i < 0 && j < 0) continue;
+      scored.push([i === 0 ? 0 : i > 0 ? 1 : 2, l.length, n]);
+    }
+    scored.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    resultIds = scored.slice(0, 14).map((s) => s[2].id);
+    results.innerHTML = resultIds.length ? resultIds.map((id) => { const n = nodeById.get(id); return '<button type="button" data-result="' + esc(id) + '"><span>' + esc(n.label) + '</span><span>' + esc(kindLabel(n)) + '</span></button>'; }).join('') : '<div class="hint" style="padding:6px 8px">No match</div>';
+    results.hidden = false;
+  });
+  search.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter' && resultIds.length) {
+      pickResult(resultIds[0]);
+    } else if (ev.key === 'Escape') {
+      results.hidden = true;
+      search.blur();
+    }
+  });
+  results.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-result]');
+    if (b) pickResult(b.dataset.result);
+  });
+  function pickResult(id) {
+    results.hidden = true;
+    search.value = '';
+    goTo(id);
+  }
+  document.addEventListener('click', (ev) => {
+    if (!ev.target.closest('.search')) results.hidden = true;
+  });
+  document.addEventListener('keydown', (ev) => {
+    const typing = ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement && document.activeElement.tagName);
+    if (ev.key === '/' && !typing) {
+      ev.preventDefault();
+      search.focus();
+    } else if (ev.key === 'Escape' && !typing) {
+      state.selected = null;
+      state.trace = null;
+      state.highlight = null;
+      $('#table-overlay').hidden = true;
+      refresh();
+    } else if ((ev.key === 'f' || ev.key === 'F') && !typing) {
+      fit();
+    }
+  });
+
+  // Theme: follow system → light → dark
+  const themeBtn = $('#theme-btn');
+  const THEMES = ['auto', 'light', 'dark'];
+  function storedTheme() {
+    try { return localStorage.getItem('sentry-graph-theme') || 'auto'; } catch (e) { return 'auto'; }
+  }
+  function applyTheme(t) {
+    if (t === 'auto') delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    themeBtn.title = 'Theme: ' + (t === 'auto' ? 'follow system' : t) + ' (click to change)';
+    themeBtn.textContent = t === 'auto' ? '◐' : t === 'light' ? '☀' : '☾';
+    cy.style(stylesheet());
+    restartAnimation();
+    renderLayerToggles();
+    renderKindToggles();
+    renderServiceGroups();
+    renderDetails();
+  }
+  themeBtn.addEventListener('click', () => {
+    const next = THEMES[(THEMES.indexOf(storedTheme()) + 1) % THEMES.length];
+    try { localStorage.setItem('sentry-graph-theme', next); } catch (e) { /* private mode */ }
+    applyTheme(next);
+  });
+  if (window.matchMedia) {
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (storedTheme() === 'auto') applyTheme('auto'); });
+  }
+  window.addEventListener('hashchange', () => {
+    readHash();
+    setView(state.view, true);
+    syncServiceChecks();
+    syncControls();
+    refresh();
+  });
+
+  // About
+  function renderAbout() {
+    const m = DATA.meta;
+    const describe = m.selfHosted && m.selfHosted.describe;
+    $('#version-tag').textContent = 'images ' + m.imageTag + (describe && describe !== m.imageTag ? ' · checkout ' + describe : '');
+    $('#about').innerHTML = 'Generated ' + esc(m.generatedAt.slice(0, 16).replace('T', ' ')) + ' UTC from <code>docker-compose.yml</code>, <code>taskbroker/config.yml</code> and curated upstream facts (<code>' + esc(m.factsFile) + '</code>) at image tag <b>' + esc(m.imageTag) + '</b>. ' +
+      'Kafka topic metadata: sentry-kafka-schemas ' + esc(m.kafkaSchemasVersion) + '. Confidence: <i>config</i> = stated in this repo, <i>code</i> = read in upstream source, <i>inferred</i> = reasoned (rationale shown). See <code>README.md</code> in the service-graph folder.';
+    $('#findings-count').textContent = '(' + DATA.findings.length + ')';
+  }
+
+  // -------------------------------------------------------------------------
+  // Start
+  // -------------------------------------------------------------------------
+  readHash();
+  renderTabs();
+  renderPipelines();
+  renderFocusOptions();
+  renderAbout();
+  applyTheme(storedTheme());
+  setView(state.view, true);
+  syncServiceChecks();
+  syncControls();
+  if (state.selected) openDetails();
+  refresh();
+})();
+</script>
+</body>
+</html>
